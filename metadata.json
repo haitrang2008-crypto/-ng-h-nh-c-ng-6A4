@@ -1,0 +1,6 @@
+{
+  "name": "Góc đồng hành lớp 6A4",
+  "description": "Trường THCS Nậm Tăm · Hiểu cảm xúc – Ứng xử tích cực. Không gian riêng tư để học sinh chia sẻ, đặt câu hỏi và học cách kiểm soát cảm xúc, giải quyết mâu thuẫn an toàn.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

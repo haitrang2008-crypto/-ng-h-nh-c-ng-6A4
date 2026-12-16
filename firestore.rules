@@ -1,0 +1,194 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidBanner(data) {
+      return data.keys().hasAll(['bannerData', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['bannerData', 'updatedBy', 'updatedAt'])
+        && data.bannerData is string && data.bannerData.size() <= 900000
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 120
+        && data.updatedAt == request.time;
+    }
+
+    function isValidVisits(data) {
+      return data.keys().hasAll(['count', 'updatedAt'])
+        && data.keys().hasOnly(['count', 'updatedAt'])
+        && data.count is int && data.count >= 1
+        && data.updatedAt == request.time;
+    }
+
+    function isValidStudentAccount(data) {
+      return data.keys().hasAll(['name', 'username', 'usernameLower', 'passwordHash', 'createdAt'])
+        && data.keys().hasOnly(['name', 'username', 'usernameLower', 'passwordHash', 'createdAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.username is string && data.username.size() >= 4 && data.username.size() <= 40
+        && data.usernameLower is string && data.usernameLower.size() >= 4 && data.usernameLower.size() <= 40
+        && data.passwordHash is string && data.passwordHash.size() == 64
+        && data.createdAt == request.time;
+    }
+
+    function isValidActivityPost(data) {
+      return data.keys().hasAll(['id', 'title', 'body', 'author', 'owner', 'time', 'mediaKind', 'mediaData', 'status', 'reason', 'createdAt'])
+        && data.keys().hasOnly(['id', 'title', 'body', 'author', 'owner', 'time', 'mediaKind', 'mediaData', 'mediaChunkId', 'mediaChunkCount', 'status', 'reason', 'createdAt'])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 80
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 2000
+        && data.author is string && data.author.size() >= 1 && data.author.size() <= 60
+        && data.owner is string && data.owner.size() >= 1 && data.owner.size() <= 60
+        && data.time is string && data.time.size() >= 1 && data.time.size() <= 60
+        && data.mediaKind is string && data.mediaKind in ['', 'image', 'video']
+        && data.mediaData is string && data.mediaData.size() <= 900000
+        && (!('mediaChunkId' in data) || (data.mediaChunkId is string && data.mediaChunkId.size() <= 120))
+        && (!('mediaChunkCount' in data) || (data.mediaChunkCount is int && data.mediaChunkCount >= 0 && data.mediaChunkCount <= 10))
+        && data.status is string && data.status in ['Chờ duyệt', 'Đã duyệt', 'Không duyệt']
+        && data.reason is string && data.reason.size() <= 500
+        && data.createdAt is timestamp;
+    }
+
+    function isValidLibraryResource(data) {
+      return data.keys().hasAll(['id', 'kind', 'title', 'desc', 'data', 'owner', 'author', 'time', 'status', 'reason', 'createdAt'])
+        && data.keys().hasOnly(['id', 'kind', 'title', 'desc', 'data', 'mediaChunkId', 'mediaChunkCount', 'owner', 'author', 'time', 'status', 'reason', 'createdAt'])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 80
+        && data.kind is string && data.kind in ['video', 'infographic']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.desc is string && data.desc.size() <= 1000
+        && data.data is string && data.data.size() <= 900000
+        && (!('mediaChunkId' in data) || (data.mediaChunkId is string && data.mediaChunkId.size() <= 120))
+        && (!('mediaChunkCount' in data) || (data.mediaChunkCount is int && data.mediaChunkCount >= 0 && data.mediaChunkCount <= 10))
+        && data.owner is string && data.owner.size() >= 1 && data.owner.size() <= 120
+        && data.author is string && data.author.size() >= 1 && data.author.size() <= 120
+        && data.time is string && data.time.size() >= 1 && data.time.size() <= 60
+        && data.status is string && data.status in ['Chờ duyệt', 'Đã duyệt', 'Không duyệt']
+        && data.reason is string && data.reason.size() <= 500
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMediaChunk(data) {
+      return data.keys().hasAll(['mediaId', 'index', 'data', 'createdAt'])
+        && data.keys().hasOnly(['mediaId', 'index', 'data', 'createdAt'])
+        && data.mediaId is string && data.mediaId.size() >= 1 && data.mediaId.size() <= 120
+        && data.index is int && data.index >= 0 && data.index <= 10
+        && data.data is string && data.data.size() >= 1 && data.data.size() <= 650000
+        && data.createdAt == request.time;
+    }
+
+    function isValidRecord(data) {
+      return data.keys().hasAll(['id', 'time', 'cls', 'student', 'owner', 'type', 'title', 'content', 'status', 'sheetSynced', 'createdAt'])
+        && data.keys().hasOnly(['id', 'time', 'cls', 'student', 'owner', 'type', 'title', 'content', 'status', 'sheetSynced', 'createdAt'])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 80
+        && data.time is string && data.time.size() >= 1 && data.time.size() <= 60
+        && data.cls is string && data.cls.size() >= 1 && data.cls.size() <= 20
+        && data.student is string && data.student.size() >= 1 && data.student.size() <= 120
+        && data.owner is string && data.owner.size() >= 1 && data.owner.size() <= 120
+        && data.type is string && data.type in ['Chia sẻ', 'Hỏi đáp']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 3000
+        && data.status is string && data.status in ['Chưa xử lý', 'Đã phản hồi']
+        && data.sheetSynced is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSurvey(data) {
+      return data.keys().hasAll(['id', 'student', 'className', 'time', 'answers', 'other', 'createdAt'])
+        && data.keys().hasOnly(['id', 'student', 'className', 'time', 'answers', 'other', 'createdAt'])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 80
+        && data.student is string && data.student.size() >= 1 && data.student.size() <= 60
+        && data.className is string && data.className.size() >= 1 && data.className.size() <= 20
+        && data.time is string && data.time.size() >= 1 && data.time.size() <= 60
+        && data.answers is map && data.answers.size() <= 25
+        && data.other is string && data.other.size() <= 1000
+        && data.createdAt == request.time;
+    }
+
+    match /test/connection {
+      allow get: if true;
+    }
+
+    match /settings/banner {
+      allow get: if true;
+      allow create, update: if isValidBanner(incoming());
+    }
+
+    match /settings/visits {
+      allow get: if true;
+      allow create: if isValidVisits(incoming()) && incoming().count == 1;
+      allow update: if isValidVisits(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['count', 'updatedAt'])
+        && incoming().count == existing().count + 1;
+    }
+
+    match /student_accounts/{accountId} {
+      allow get: if isValidId(accountId);
+      allow list: if false;
+      allow create: if isValidId(accountId) && isValidStudentAccount(incoming());
+    }
+
+    match /activity_posts/{postId} {
+      allow get: if isValidId(postId);
+      allow list: if existing().status in ['Chờ duyệt', 'Đã duyệt', 'Không duyệt'];
+      allow create: if isValidId(postId)
+        && isValidActivityPost(incoming())
+        && incoming().createdAt == request.time
+        && incoming().status == 'Chờ duyệt';
+      allow update: if isValidId(postId)
+        && isValidActivityPost(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().owner == existing().owner
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reason']);
+    }
+
+    match /library_resources/{resourceId} {
+      allow get: if isValidId(resourceId);
+      allow list: if existing().status in ['Chờ duyệt', 'Đã duyệt', 'Không duyệt'];
+      allow create: if isValidId(resourceId)
+        && isValidLibraryResource(incoming())
+        && incoming().createdAt == request.time
+        && incoming().status in ['Chờ duyệt', 'Đã duyệt'];
+      allow update: if isValidId(resourceId)
+        && isValidLibraryResource(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().owner == existing().owner
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reason']);
+    }
+
+    match /media_chunks/{chunkId} {
+      allow get: if isValidId(chunkId);
+      allow list: if existing().index >= 0;
+      allow create: if isValidId(chunkId) && isValidMediaChunk(incoming());
+    }
+
+    match /records/{recordId} {
+      allow get: if isValidId(recordId);
+      allow list: if existing().cls is string;
+      allow create: if isValidId(recordId)
+        && isValidRecord(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(recordId)
+        && isValidRecord(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().owner == existing().owner
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'sheetSynced']);
+    }
+
+    match /surveys/{surveyId} {
+      allow get: if isValidId(surveyId);
+      allow list: if existing().className is string;
+      allow create: if isValidId(surveyId) && isValidSurvey(incoming());
+    }
+  }
+}

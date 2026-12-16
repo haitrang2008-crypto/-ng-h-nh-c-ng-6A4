@@ -1,0 +1,198 @@
+{
+  "entities": {
+    "BannerSetting": {
+      "title": "BannerSetting",
+      "description": "Homepage banner image configuration shared across all users and devices.",
+      "type": "object",
+      "properties": {
+        "bannerData": {
+          "type": "string",
+          "maxLength": 900000,
+          "description": "Compressed DataURL of the uploaded banner image, or empty string if removed."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Admin identifier who last updated the banner."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": ["bannerData", "updatedBy", "updatedAt"]
+    },
+    "VisitCounter": {
+      "title": "VisitCounter",
+      "description": "Total website visit counter shared across sessions.",
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "description": "Total visit count."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last increment."
+        }
+      },
+      "required": ["count", "updatedAt"]
+    },
+    "StudentAccount": {
+      "title": "StudentAccount",
+      "description": "Registered student account for class 6A4.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "username": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 40
+        },
+        "usernameLower": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 40
+        },
+        "passwordHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "username", "usernameLower", "passwordHash", "createdAt"]
+    },
+    "ActivityPost": {
+      "title": "ActivityPost",
+      "description": "Class 6A4 activity post submitted by students and moderated by the teacher.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "author": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "owner": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "time": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "mediaKind": { "type": "string", "enum": ["", "image", "video"] },
+        "mediaData": { "type": "string", "maxLength": 900000 },
+        "mediaChunkId": { "type": "string", "maxLength": 120 },
+        "mediaChunkCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["Chờ duyệt", "Đã duyệt", "Không duyệt"] },
+        "reason": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "body", "author", "owner", "time", "mediaKind", "mediaData", "status", "reason", "createdAt"]
+    },
+    "LibraryResource": {
+      "title": "LibraryResource",
+      "description": "Skill video or infographic uploaded to the class library.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80 },
+        "kind": { "type": "string", "enum": ["video", "infographic"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "desc": { "type": "string", "maxLength": 1000 },
+        "data": { "type": "string", "maxLength": 900000 },
+        "mediaChunkId": { "type": "string", "maxLength": 120 },
+        "mediaChunkCount": { "type": "integer" },
+        "owner": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "author": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "time": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "status": { "type": "string", "enum": ["Chờ duyệt", "Đã duyệt", "Không duyệt"] },
+        "reason": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "kind", "title", "desc", "data", "owner", "author", "time", "status", "reason", "createdAt"]
+    },
+    "MediaChunk": {
+      "title": "MediaChunk",
+      "description": "Chunked media segment for videos larger than a single Firestore document.",
+      "type": "object",
+      "properties": {
+        "mediaId": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "index": { "type": "integer" },
+        "data": { "type": "string", "minLength": 1, "maxLength": 650000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["mediaId", "index", "data", "createdAt"]
+    },
+    "StudentRecord": {
+      "title": "StudentRecord",
+      "description": "Student private share or question sent to the teacher.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80 },
+        "time": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "cls": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "student": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "owner": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "type": { "type": "string", "enum": ["Chia sẻ", "Hỏi đáp"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["Chưa xử lý", "Đã phản hồi"] },
+        "sheetSynced": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "time", "cls", "student", "owner", "type", "title", "content", "status", "sheetSynced", "createdAt"]
+    },
+    "SurveyResponse": {
+      "title": "SurveyResponse",
+      "description": "Student response to the 5-part emotion survey.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80 },
+        "student": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "className": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "time": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "answers": { "type": "object" },
+        "other": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "student", "className", "time", "answers", "other", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/settings/banner": {
+      "schema": { "$ref": "#/entities/BannerSetting" },
+      "description": "Stores the global homepage banner image."
+    },
+    "/settings/visits": {
+      "schema": { "$ref": "#/entities/VisitCounter" },
+      "description": "Stores the global website visit counter."
+    },
+    "/student_accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/StudentAccount" },
+      "description": "Stores registered student login credentials (SHA-256 hashed password)."
+    },
+    "/activity_posts/{postId}": {
+      "schema": { "$ref": "#/entities/ActivityPost" },
+      "description": "Stores student activity posts and moderation status."
+    },
+    "/library_resources/{resourceId}": {
+      "schema": { "$ref": "#/entities/LibraryResource" },
+      "description": "Stores library skill videos and infographics."
+    },
+    "/media_chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/MediaChunk" },
+      "description": "Stores video chunks when uploaded videos exceed single-document size."
+    },
+    "/records/{recordId}": {
+      "schema": { "$ref": "#/entities/StudentRecord" },
+      "description": "Stores student shares and teacher questions."
+    },
+    "/surveys/{surveyId}": {
+      "schema": { "$ref": "#/entities/SurveyResponse" },
+      "description": "Stores submitted student surveys for class statistics."
+    }
+  }
+}

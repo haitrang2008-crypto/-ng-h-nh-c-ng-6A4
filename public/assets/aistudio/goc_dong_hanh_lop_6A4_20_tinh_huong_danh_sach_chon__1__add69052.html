@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Góc đồng hành lớp 6A4</title>
+<style>
+:root{--b:#0877d9;--n:#073b78;--bg:#f2f8fd;--line:#d7e7f5;--ink:#17324d}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px Arial,sans-serif;color:var(--ink)}button,input,textarea,select{font:inherit}button{border:0;border-radius:10px;padding:10px 15px;background:var(--b);color:white;font-weight:bold;cursor:pointer}.soft{background:#e8f3fc;color:var(--n);border:1px solid var(--line)}.top{background:linear-gradient(110deg,#056bc7,#1696ec);color:white;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;gap:10px}.top h1{font-size:19px;margin:0}.top small{display:block;margin-top:5px}.wrap{max-width:1200px;margin:22px auto;padding:0 15px}.hero,.panel,.side,.tile{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:0 8px 24px #164b7910}.hero{padding:22px;background:linear-gradient(110deg,#dff2ff,#fff);margin-bottom:16px}.hero h2{margin:0 0 8px;color:#064b91}.layout{display:grid;grid-template-columns:230px 1fr;gap:16px}.side{padding:12px;height:max-content}.side strong{display:block;padding:9px;color:var(--n)}.nav{width:100%;text-align:left;background:white;color:#35536d;margin:3px 0}.nav.active,.nav:hover{background:#e7f4ff;color:#075eb0}.main{min-width:0}.panel{padding:18px;margin-bottom:16px}.panel h3{color:var(--n);margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.tile{padding:15px;box-shadow:none}.tile h4{margin:7px 0;color:#07569c}.tile p{margin:0;color:#61758a;line-height:1.45;font-size:14px}.formgrid{display:grid;gap:11px}label{font-weight:bold;font-size:14px}input,textarea,select{display:block;width:100%;margin-top:6px;padding:11px;border:1px solid #c9d9e7;border-radius:9px}textarea{min-height:110px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.check{display:flex;gap:8px;align-items:center;font-weight:normal}.check input{width:auto;margin:0}.note{background:#eff8ff;border:1px solid #d4eafa;padding:12px;border-radius:10px;font-size:13px;line-height:1.5;margin-bottom:12px}.warn{background:#fff8e8;border-color:#f4dfad}.hidden{display:none!important}.item,.chat{padding:12px;border:1px solid var(--line);border-radius:11px;margin:9px 0;white-space:pre-wrap;line-height:1.5}.chat.ai{background:#eef9f4}.pill{background:#eaf5ff;color:#075da8;border-radius:20px;padding:4px 8px;font-size:12px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.stat{background:#f2f8ff;border:1px solid var(--line);border-radius:11px;padding:12px}.stat b{display:block;font-size:23px;color:var(--n)}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#f1f7fc}footer{text-align:center;color:#71869a;padding:20px;font-size:12px}.modal{position:fixed;inset:0;background:#062e5288;display:grid;place-items:center;padding:15px}.modalbox{background:white;padding:22px;border-radius:16px;width:min(420px,100%)}@media(max-width:800px){.layout{grid-template-columns:1fr}.side{display:flex;overflow:auto}.side strong{display:none}.nav{white-space:nowrap;width:auto}.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.grid,.row{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.top h1{font-size:15px}}
+
+.quiz-question{border:1px solid var(--line);border-radius:12px;padding:13px;margin:9px 0}
+.quiz-question legend{font-weight:700;color:var(--n);padding:0 4px}
+.quiz-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.quiz-option{display:flex;align-items:center;gap:7px;border:1px solid #d8e6f2;border-radius:9px;padding:9px;font-size:13px;font-weight:normal;background:#f9fcff}
+.quiz-option input{width:auto;margin:0}
+@media(max-width:560px){.quiz-options{grid-template-columns:1fr}}
+.situation-card{border:1px solid var(--line);border-radius:13px;padding:15px;margin:12px 0;background:#fff}
+.situation-card h4{margin:0 0 8px;color:var(--n)}
+.situation-card p{line-height:1.5}
+.situation-options{display:grid;gap:8px;margin:12px 0}
+.situation-options label{display:flex;gap:9px;align-items:flex-start;border:1px solid #d8e6f2;border-radius:10px;padding:10px;background:#f9fcff;font-weight:normal;line-height:1.4}
+.situation-options input{width:auto;margin:2px 0 0}
+.situation-feedback{background:#eef9f4;border:1px solid #ccebdc;border-radius:10px;padding:12px;margin-top:10px;line-height:1.55}
+.situation-feedback strong{color:#08784c}
+
+.hero-banner{position:relative;min-height:175px;overflow:hidden;display:flex;align-items:center}
+.hero-banner-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.hero-banner-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(225,244,255,.94),rgba(235,247,255,.72),rgba(255,255,255,.25));z-index:1}
+.hero-banner-text{position:relative;z-index:2;max-width:850px}
+.hero-banner.has-image{color:white}
+.hero-banner.has-image .hero-banner-shade{background:linear-gradient(90deg,rgba(3,37,75,.78),rgba(3,55,98,.48),rgba(0,0,0,.05))}
+.hero-banner.has-image h2,.hero-banner.has-image p{color:white;text-shadow:0 1px 3px #0008}
+
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.visit-counter{display:inline-flex;align-items:center;gap:5px;background:#ffffff22;border:1px solid #ffffff55;border-radius:20px;padding:8px 11px;color:white;font-size:13px;white-space:nowrap}
+.post-card{border:1px solid var(--line);border-radius:13px;padding:15px;margin:12px 0;background:#fff;overflow:hidden}
+.post-card h4{color:var(--n);margin:0 0 8px}
+.post-card p{white-space:pre-wrap;line-height:1.5}
+.post-media{display:block;max-width:100%;max-height:420px;margin:10px auto;border-radius:10px;background:#eef4f8}
+.post-status{display:inline-block;padding:4px 9px;border-radius:20px;background:#fff4d8;color:#805500;font-size:12px;font-weight:bold}
+.post-status.approved{background:#e6f7ed;color:#167343}
+.post-status.rejected{background:#fdeaea;color:#a12626}
+.post-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:620px){.header-actions{justify-content:flex-start}.visit-counter{font-size:12px}}
+
+.resource-card{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;overflow:hidden}
+.resource-card h4{color:var(--n);margin:0 0 6px}
+.resource-media{display:block;max-width:100%;max-height:360px;margin:10px auto;border-radius:9px;background:#eef4f8}
+.survey-block{border:1px solid var(--line);border-radius:13px;padding:14px;margin:13px 0}
+.survey-block h4{color:var(--n);margin:0 0 10px}
+.survey-q{padding:10px 0;border-top:1px solid #e6eef5}
+.survey-q:first-child{border-top:0}
+.survey-q legend{font-weight:700;line-height:1.45;padding:0 4px}
+.survey-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+.survey-option{display:flex;gap:8px;align-items:flex-start;padding:8px;border:1px solid #dce8f2;border-radius:9px;background:#fbfdff;font-size:13px;font-weight:normal}
+.survey-option input{width:auto;margin:2px 0 0}
+.stat-row{margin:10px 0}
+.stat-label{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:4px}
+.stat-track{height:9px;background:#edf3f8;border-radius:20px;overflow:hidden}
+.stat-fill{height:100%;background:#2385d1;border-radius:20px}
+@media(max-width:560px){.survey-options{grid-template-columns:1fr}}
+
+.library-choice{cursor:pointer;transition:transform .15s,box-shadow .15s}
+.library-choice:hover,.library-choice:focus{outline:2px solid #9bcdf3;transform:translateY(-2px)}
+.library-subpage .panel{margin-bottom:14px}
+
+.situation-index{border:1px solid var(--line);border-radius:13px;padding:15px;background:#fff}
+.situation-index-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}
+.situation-index-btn{width:100%;min-height:42px}
+.situation-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.situation-detail-head h4{margin:0}
+@media(max-width:700px){.situation-index-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body>
+<header class="top"><div><h1>💙 GÓC ĐỒNG HÀNH LỚP 6A4</h1><small>Trường THCS Nậm Tăm · Hiểu cảm xúc – Ứng xử tích cực</small></div><div class="header-actions"><span class="visit-counter" title="Lượt mở website trên trình duyệt này">👥 Lượt truy cập: <b id="visitCount">0</b></span> <span id="who">Khách</span> <button class="soft" id="loginOpen">Đăng nhập</button><button class="soft hidden" id="logout">Đăng xuất</button></div></header>
+<div class="wrap"><section class="hero hero-banner" id="heroBanner"><img id="heroBannerImage" class="hero-banner-image hidden" alt="Banner lớp 6A4"><div class="hero-banner-shade"></div><div class="hero-banner-text"><h2>Mỗi cảm xúc đều xứng đáng được lắng nghe!</h2><p>Không gian riêng tư để học sinh chia sẻ, đặt câu hỏi và học cách kiểm soát cảm xúc, giải quyết mâu thuẫn an toàn.</p></div></section>
+<div class="layout"><aside class="side"><strong>DANH MỤC</strong>
+<button class="nav active" data-p="home">🏠 Trang chủ</button><button class="nav" data-p="activities">🎉 Hoạt động lớp 6A4</button><button class="nav" data-p="emotion">💗 Góc cảm xúc</button><button class="nav" data-p="share">💬 Em cần chia sẻ</button><button class="nav" data-p="ai">🤖 Hỏi – đáp cùng AI</button><button class="nav" data-p="skills">🧠 Kiểm soát cảm xúc</button><button class="nav" data-p="conflict">🤝 Giải quyết mâu thuẫn</button><button class="nav" data-p="safety">🛡️ Phòng tránh bắt nạt</button><button class="nav" data-p="situations">🎭 Tình huống thực tế</button><button class="nav" data-p="library">📚 Thư viện tài liệu</button><button class="nav hidden" id="adminNav" data-p="admin">⚙️ Trang quản trị</button></aside>
+<main class="main">
+<section class="page" id="p-home"><div class="panel"><h3>Chào mừng em đến với Góc đồng hành 6A4</h3><div class="grid">
+<div class="tile"><h4>💗 Góc cảm xúc</h4><p>Nhận diện, gọi tên và hiểu cảm xúc.</p></div><div class="tile"><h4>💬 Em cần chia sẻ</h4><p>Gửi tâm tư riêng tư đến giáo viên phụ trách.</p></div><div class="tile"><h4>🤖 Hỏi – đáp cùng AI</h4><p>Nhận gợi ý ban đầu cho băn khoăn thường gặp.</p></div><div class="tile"><h4>🧘 Kiểm soát cảm xúc</h4><p>Học cách bình tĩnh và điều chỉnh cảm xúc.</p></div><div class="tile"><h4>🤝 Giải quyết mâu thuẫn</h4><p>Lắng nghe, trao đổi và tìm cách hòa giải.</p></div><div class="tile"><h4>🛡️ Phòng tránh bắt nạt</h4><p>Nhận biết nguy cơ và tìm người lớn hỗ trợ.</p></div></div></div><div class="note warn"><b>Cần giúp đỡ ngay?</b> Nếu em bị đe dọa, bị đánh hoặc cảm thấy không an toàn, hãy tìm gặp ngay giáo viên, cha mẹ hoặc người lớn đáng tin cậy. Đừng chỉ chờ AI trả lời.</div></section>
+<section class="page hidden" id="p-activities">
+<div class="panel">
+<h3>🎉 Hoạt động lớp 6A4</h3>
+<p>Học sinh có thể đăng bài, gửi ảnh hoặc video về hoạt động của lớp. Bài đăng sẽ được giáo viên duyệt trước khi hiển thị công khai.</p>
+<div class="note">Bài viết và tệp tải lên ở trạng thái chờ duyệt sẽ chỉ hiển thị trong tài khoản người gửi và khu vực quản trị. Không đăng thông tin riêng tư, hình ảnh nhạy cảm hoặc hình ảnh bạn bè khi chưa được đồng ý.</div>
+<button type="button" id="openPostForm">✍️ Đăng bài / Tải ảnh / Tải video</button>
+</div>
+<div class="panel hidden" id="postFormPanel">
+<h3>📝 Tạo bài đăng mới</h3>
+<form id="activityPostForm" class="formgrid">
+<label>Tiêu đề bài đăng<input id="postTitle" maxlength="120" required placeholder="Ví dụ: Hoạt động trải nghiệm của lớp 6A4"></label>
+<label>Nội dung bài đăng<textarea id="postText" maxlength="2000" required placeholder="Chia sẻ nội dung hoạt động..."></textarea></label>
+<label>Tải ảnh lên (JPG, PNG, WEBP – tối đa 800 KB)<input id="postImage" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<label>Tải video lên (MP4, WEBM – tối đa 1 MB)<input id="postVideo" type="file" accept="video/mp4,video/webm"></label>
+<label class="check"><input type="checkbox" required> Em xác nhận nội dung phù hợp và đã được người xuất hiện trong ảnh/video đồng ý đăng tải.</label>
+<div><button type="submit">📨 Gửi giáo viên duyệt</button> <button type="button" class="soft" id="cancelPost">Hủy</button></div>
+</form>
+</div>
+<div class="panel">
+<h3>📢 Bài đăng hoạt động lớp 6A4</h3>
+<div id="approvedPosts"><p>Chưa có bài đăng được giáo viên duyệt.</p></div>
+</div>
+<div class="panel">
+<h3>📋 Bài đăng của em</h3>
+<div id="myPosts"><p>Đăng nhập để xem trạng thái bài đăng của em.</p></div>
+</div>
+</section>
+<section class="page hidden" id="p-emotion">
+<div class="panel">
+<h3>💗 Góc cảm xúc</h3>
+<p>Chọn một trạng thái để làm 5 câu hỏi tự nhận biết. Em hãy trả lời theo cảm nhận của mình trong 7 ngày gần đây.</p>
+<div class="grid">
+<div class="tile"><h4>😊 Vui vẻ</h4><p>Nhận biết những điều đem lại niềm vui và sự hài lòng.</p><p><button type="button" class="soft quiz-start" data-emotion="happy">Làm 5 câu nhận biết</button></p></div>
+<div class="tile"><h4>😟 Lo lắng</h4><p>Nhận biết suy nghĩ bồn chồn, bất an hoặc căng thẳng.</p><p><button type="button" class="soft quiz-start" data-emotion="anxiety">Làm 5 câu nhận biết</button></p></div>
+<div class="tile"><h4>😠 Tức giận</h4><p>Nhận biết dấu hiệu khó chịu, bực bội và mất bình tĩnh.</p><p><button type="button" class="soft quiz-start" data-emotion="anger">Làm 5 câu nhận biết</button></p></div>
+<div class="tile"><h4>😢 Buồn bã</h4><p>Nhận biết cảm giác buồn, hụt hẫng hoặc mất hứng thú.</p><p><button type="button" class="soft quiz-start" data-emotion="sad">Làm 5 câu nhận biết</button></p></div>
+<div class="tile"><h4>😳 Xấu hổ</h4><p>Nhận biết cảm giác ngại ngùng, tự ti hoặc sợ bị đánh giá.</p><p><button type="button" class="soft quiz-start" data-emotion="shame">Làm 5 câu nhận biết</button></p></div>
+<div class="tile"><h4>😔 Cô đơn</h4><p>Nhận biết cảm giác thiếu kết nối hoặc không có người chia sẻ.</p><p><button type="button" class="soft quiz-start" data-emotion="lonely">Làm 5 câu nhận biết</button></p></div>
+</div>
+</div>
+<div class="panel hidden" id="emotionQuiz">
+<h3 id="quizTitle">Bài tự nhận biết cảm xúc</h3>
+<div class="note">Chọn một mức độ phù hợp với em trong 7 ngày gần đây. Đây là phiếu tự nhận biết để tham khảo, không phải bài kiểm tra hay chẩn đoán tâm lý.</div>
+<form id="emotionQuizForm" class="formgrid"></form>
+<div class="actions"><button type="button" id="submitEmotionQuiz">Xem kết quả</button><button type="button" class="soft" id="closeEmotionQuiz">Đóng câu hỏi</button></div>
+<div id="emotionResult" class="note hidden" aria-live="polite"></div>
+</div>
+</section>
+<section class="page hidden" id="p-share"><div class="panel"><h3>💬 Em cần chia sẻ – nội dung riêng tư</h3><div class="note">Nội dung không hiển thị công khai. Bản demo lưu trên trình duyệt đang sử dụng; chưa có máy chủ để giáo viên xem từ thiết bị khác.</div><form id="shareForm" class="formgrid"><div class="row"><label>Tên lớp<select id="cls"><option>6A4</option></select></label><label>Họ tên hoặc mã học sinh<input id="student" required maxlength="60" placeholder="Ví dụ: Nguyễn A / HS001"></label></div><label>Tiêu đề<input id="title" required maxlength="120" placeholder="Ví dụ: Em đang có chuyện buồn..."></label><label>Nội dung chia sẻ<textarea id="content" required maxlength="3000" placeholder="Viết điều em đang suy nghĩ, cảm thấy hoặc muốn được hỗ trợ..."></textarea></label><label class="check"><input type="checkbox" id="anon"> Gửi ẩn danh</label><label class="check"><input type="checkbox" required> Em đồng ý để giáo viên phụ trách xem nhằm hỗ trợ khi cần.</label><div><button>📨 Gửi chia sẻ</button> <button type="reset" class="soft">Xóa nội dung</button></div></form></div><div class="panel"><h3>Những chia sẻ của em</h3><div id="mine">Đăng nhập và gửi chia sẻ để xem nội dung của em.</div></div></section>
+<section class="page hidden" id="p-ai"><div class="panel"><h3>🤖 Hỏi – đáp cùng AI</h3><div class="note warn">AI trong file này là mô phỏng theo từ khóa để thử giao diện, chưa kết nối mô hình AI trực tuyến. Không nhập mật khẩu hay thông tin riêng tư nhạy cảm.</div><div id="chat"><div class="chat ai"><b>Trợ lý cảm xúc:</b> Chào em! Em có thể hỏi về cảm xúc, tình bạn, mâu thuẫn hoặc cách bình tĩnh.</div></div><form id="aiForm" class="formgrid"><label>Điều em muốn hỏi<textarea id="question" required maxlength="1500" placeholder="Ví dụ: Em rất tức giận khi bạn trêu chọc, em nên làm gì?"></textarea></label><div><button>Gửi câu hỏi</button> <button type="button" class="soft" id="toTeacher">Gửi câu hỏi cho giáo viên</button></div></form></div></section>
+<section class="page hidden" id="p-skills"><div class="panel"><h3>🧠 Kỹ năng kiểm soát cảm xúc</h3><ol><li>Dừng lại, không phản ứng ngay khi đang nóng giận.</li><li>Hít thở chậm vài lần để cơ thể dịu lại.</li><li>Gọi tên cảm xúc: “Mình đang buồn/tức giận vì...”.</li><li>Suy nghĩ cách ứng xử không làm tổn thương ai.</li><li>Chia sẻ với giáo viên hoặc người thân tin cậy.</li></ol></div></section>
+<section class="page hidden" id="p-conflict"><div class="panel"><h3>🤝 Kỹ năng giải quyết mâu thuẫn</h3><ol><li>Bình tĩnh, không xúc phạm hoặc dùng bạo lực.</li><li>Lắng nghe ý kiến của mỗi người.</li><li>Nói về cảm xúc bằng câu “Mình cảm thấy... khi...”.</li><li>Cùng tìm giải pháp phù hợp.</li><li>Nhờ giáo viên hỗ trợ nếu mâu thuẫn kéo dài.</li></ol></div></section>
+<section class="page hidden" id="p-safety"><div class="panel"><h3>🛡️ Phòng tránh bắt nạt và bạo lực học đường</h3><ul><li>Nhận biết hành vi trêu chọc có chủ đích, cô lập, đe dọa, đánh hoặc làm nhục.</li><li>Không tham gia, cổ vũ hoặc chia sẻ nội dung bắt nạt trên mạng.</li><li>Báo người lớn an toàn; không tự đặt mình vào nguy hiểm.</li><li>Người bị bắt nạt không có lỗi khi tìm kiếm sự giúp đỡ.</li></ul><div class="note warn">Website và AI không phải kênh cấp cứu. Khi có nguy hiểm tức thời, hãy tìm người lớn ở gần và hỗ trợ khẩn cấp phù hợp.</div></div></section>
+<section class="page hidden" id="p-situations">
+<div class="panel">
+<h3>🎭 Tình huống thực tế – Em sẽ chọn cách nào?</h3>
+<p>Đọc từng tình huống gần gũi trong học tập và cuộc sống ở trường. Chọn cách xử lý mà em cho là phù hợp nhất, sau đó xem phản hồi và gợi ý giải quyết.</p>
+<div class="note">Đây là hoạt động học tập, không phải bài kiểm tra đánh giá học sinh. Không có câu trả lời nào được dùng để xếp loại hay phê bình cá nhân.</div>
+<div id="situationList" class="formgrid"></div>
+</div>
+</section>
+<section class="page hidden" id="p-library">
+<div class="panel" id="libraryHome">
+<h3>📚 Thư viện tài liệu</h3>
+<p>Chọn đúng khu vực em muốn xem. Nội dung đăng tải ở từng khu vực sẽ được quản trị viên duyệt trước khi hiển thị công khai nếu người gửi là học sinh.</p>
+<div class="grid">
+<div class="tile library-choice" role="button" tabindex="0" data-library="video"><h4>🎥 Video kỹ năng</h4><p>Nhấn vào đây để xem video hoặc gửi video kỹ năng.</p><button type="button" class="soft">Mở mục Video kỹ năng</button></div>
+<div class="tile library-choice" role="button" tabindex="0" data-library="survey"><h4>📝 Phiếu khảo sát</h4><p>Nhấn vào đây để làm phiếu khảo sát và xem thống kê tổng thể.</p><button type="button" class="soft">Mở Phiếu khảo sát</button></div>
+<div class="tile library-choice" role="button" tabindex="0" data-library="info"><h4>🖼️ Infographic</h4><p>Nhấn vào đây để xem hoặc gửi infographic.</p><button type="button" class="soft">Mở mục Infographic</button></div>
+</div>
+</div>
+
+<div class="library-subpage hidden" id="library-video">
+<div class="panel">
+<div class="actions"><button type="button" class="soft library-back">← Quay lại Thư viện</button></div>
+<h3>🎥 Video kỹ năng</h3>
+<p>Chỉ đăng video trong khu vực này. Video do học sinh gửi sẽ chờ quản trị viên duyệt; video do quản trị viên đăng được hiển thị ngay.</p>
+<form id="videoResourceForm" class="formgrid resource-form" data-kind="video">
+<label>Tiêu đề video<input class="resource-title" required maxlength="120" placeholder="Nhập tiêu đề video"></label>
+<label>Mô tả ngắn<textarea class="resource-desc" maxlength="1000" placeholder="Giới thiệu video"></textarea></label>
+<label>Chọn video (MP4/WEBM)<input class="resource-file" type="file" required accept="video/mp4,video/webm"></label>
+<div class="hint">Bản thử nghiệm giới hạn tệp 1,5 MB.</div>
+<button type="submit">Gửi video</button>
+</form>
+</div>
+<div class="panel"><h3>📺 Video đã được duyệt</h3><div id="approvedVideos">Chưa có video được duyệt.</div></div>
+<div class="panel"><h3>📋 Video em đã gửi</h3><div id="myVideos">Đăng nhập để xem trạng thái video.</div></div>
+</div>
+
+<div class="library-subpage hidden" id="library-survey">
+<div class="panel">
+<div class="actions"><button type="button" class="soft library-back">← Quay lại Thư viện</button></div>
+<h3>📝 Phiếu khảo sát học sinh</h3>
+<p>Phiếu khảo sát được xây dựng theo 5 phiếu trong tài liệu đính kèm. Em hãy trả lời theo suy nghĩ và trải nghiệm của mình; đây không phải bài kiểm tra xếp loại.</p>
+<div class="note">Các câu hỏi và lựa chọn được giữ theo phiếu khảo sát nguồn. Phiếu số 2 chỉ liệt kê các nhóm cảm xúc, không có thang điểm trong tài liệu nên dùng hình thức chọn nhiều đáp án.</div>
+<div id="surveyFormHost"></div>
+</div>
+<div class="panel">
+<h3>📊 Kết quả thống kê tổng thể</h3>
+<p class="hint">Thống kê các lượt khảo sát đã được lưu trên trình duyệt này, gồm số lượng và tỷ lệ chọn từng phương án.</p>
+<div id="surveyStats"><p>Chưa có lượt khảo sát.</p></div>
+<div class="actions"><button type="button" class="soft" id="exportSurvey">Xuất dữ liệu khảo sát CSV</button></div>
+</div>
+</div>
+
+<div class="library-subpage hidden" id="library-info">
+<div class="panel">
+<div class="actions"><button type="button" class="soft library-back">← Quay lại Thư viện</button></div>
+<h3>🖼️ Infographic</h3>
+<p>Chỉ đăng ảnh infographic trong khu vực này. Bài do học sinh gửi sẽ chờ quản trị viên duyệt trước khi hiển thị.</p>
+<form id="infoResourceForm" class="formgrid resource-form" data-kind="infographic">
+<label>Tiêu đề infographic<input class="resource-title" required maxlength="120" placeholder="Nhập tiêu đề infographic"></label>
+<label>Mô tả ngắn<textarea class="resource-desc" maxlength="1000" placeholder="Giới thiệu infographic"></textarea></label>
+<label>Chọn ảnh infographic (JPG/PNG/WEBP)<input class="resource-file" type="file" required accept="image/jpeg,image/png,image/webp"></label>
+<div class="hint">Bản thử nghiệm giới hạn tệp 1,5 MB.</div>
+<button type="submit">Gửi infographic</button>
+</form>
+</div>
+<div class="panel"><h3>🖼️ Infographic đã được duyệt</h3><div id="approvedInfographics">Chưa có infographic được duyệt.</div></div>
+<div class="panel"><h3>📋 Infographic em đã gửi</h3><div id="myInfographics">Đăng nhập để xem trạng thái infographic.</div></div>
+</div>
+</section>
+<section class="page hidden" id="p-admin"><div class="panel"><h3>⚙️ Trang quản trị</h3><div class="note warn">Bản demo lưu dữ liệu cục bộ trong trình duyệt. Chưa bảo mật để dùng dữ liệu học sinh thật.</div>
+<div class="panel" style="box-shadow:none;background:#f8fcff">
+<h3>🖼️ Quản lý Banner trang chủ</h3>
+<p class="hint">Tải ảnh banner của lớp 6A4 lên. Ảnh sẽ hiển thị ở phần đầu trang chủ cho người truy cập trên trình duyệt này.</p>
+<label>Chọn ảnh banner (PNG, JPG, WEBP)<input type="file" id="bannerFile" accept="image/png,image/jpeg,image/webp"></label>
+<div id="bannerPreviewWrap" class="hidden" style="margin:12px 0"><img id="bannerPreview" alt="Xem trước banner" style="display:block;width:100%;max-height:230px;object-fit:contain;border:1px solid #d7e7f5;border-radius:10px;background:white"></div>
+<div class="actions"><button type="button" id="saveBanner">Lưu và hiển thị banner</button><button type="button" class="soft" id="removeBanner">Gỡ banner</button></div>
+<p class="hint">Khuyến nghị ảnh ngang tỷ lệ 16:5 hoặc 16:6, dung lượng tối đa 2 MB. Đây là bản thử nghiệm lưu ảnh trong trình duyệt, chưa đồng bộ lên website trực tuyến.</p>
+</div>
+<div class="panel" style="box-shadow:none;background:#f8fcff">
+<h3>📨 Bài đăng học sinh chờ duyệt</h3>
+<p class="hint">Chỉ bài được giáo viên duyệt mới xuất hiện tại mục Hoạt động lớp 6A4.</p>
+<div id="pendingPosts"><p>Chưa có bài đăng chờ duyệt.</p></div>
+</div>
+<div class="panel" style="box-shadow:none;background:#f8fcff">
+<h3>📚 Tài liệu học sinh gửi chờ duyệt</h3>
+<div id="pendingResources">Chưa có tài liệu chờ duyệt.</div>
+</div>
+<div class="panel" style="box-shadow:none;background:#f8fcff">
+<h3>📊 Thống kê khảo sát học sinh</h3>
+<div id="adminSurveyStats">Chưa có dữ liệu khảo sát.</div>
+</div>
+<div class="stats"><div class="stat"><b id="total">0</b><small>Tổng nội dung</small></div><div class="stat"><b id="shares">0</b><small>Chia sẻ</small></div><div class="stat"><b id="qs">0</b><small>Câu hỏi</small></div><div class="stat"><b id="pending">0</b><small>Chưa xử lý</small></div></div><p><button id="csv">⬇ Xuất CSV mở bằng Google Sheets</button> <button class="soft" id="refresh">Làm mới</button></p><div class="tablewrap"><table><thead><tr><th>Thời gian</th><th>Lớp</th><th>Người gửi</th><th>Loại</th><th>Nội dung</th><th>Trạng thái</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></div></section>
+</main></div></div><footer>Góc đồng hành lớp 6A4 · Trường THCS Nậm Tăm · Bản web thử nghiệm</footer>
+<div class="modal hidden" id="modal"><div class="modalbox">
+<h3 id="authTitle">Đăng nhập</h3>
+<form id="loginForm" class="formgrid">
+<label>Vai trò<select id="role"><option value="student">Học sinh lớp 6A4</option><option value="admin">Quản trị viên / Giáo viên</option></select></label>
+<label>Tài khoản<input id="user" required autocomplete="username" placeholder="Nhập tài khoản"></label>
+<label>Mật khẩu<input id="pass" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu"></label>
+<div><button type="submit">Đăng nhập</button> <button type="button" class="soft" id="showRegister">Đăng ký tài khoản</button> <button type="button" class="soft" id="close">Đóng</button></div>
+</form>
+<form id="registerForm" class="formgrid hidden">
+<p class="note">Tạo tài khoản học sinh lớp 6A4. Hãy tự bảo mật mật khẩu và không dùng chung với tài khoản cá nhân quan trọng.</p>
+<label>Họ và tên học sinh<input id="regName" required maxlength="80" placeholder="Nhập họ và tên"></label>
+<label>Tên tài khoản<input id="regUser" required minlength="4" maxlength="40" autocomplete="username" placeholder="Tạo tên đăng nhập"></label>
+<label>Mật khẩu<input id="regPass" type="password" required minlength="6" autocomplete="new-password" placeholder="Ít nhất 6 ký tự"></label>
+<label>Nhập lại mật khẩu<input id="regPass2" type="password" required minlength="6" autocomplete="new-password" placeholder="Nhập lại mật khẩu"></label>
+<div><button type="submit">Tạo tài khoản</button> <button type="button" class="soft" id="backLogin">Quay lại đăng nhập</button></div>
+</form>
+</div></div>
+<script>
+const KEY='goc6a4_demo';let session=null,lastQ='';const $=x=>document.getElementById(x);
+const load=()=>JSON.parse(localStorage.getItem(KEY)||'[]'),save=x=>localStorage.setItem(KEY,JSON.stringify(x));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$('p-'+p).classList.remove('hidden');document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.p===p));if(p==='admin'){admin();renderPendingPosts()}if(p==='share')mine();if(p==='activities'){renderApprovedPosts();renderMyPosts()}if(p==='library'){$('libraryHome').classList.remove('hidden');document.querySelectorAll('.library-subpage').forEach(x=>x.classList.add('hidden'))}}
+document.querySelectorAll('.nav').forEach(x=>x.onclick=()=>go(x.dataset.p));
+$('loginOpen').onclick=()=>{$('modal').classList.remove('hidden');showLoginForm()};
+$('close').onclick=()=>$('modal').classList.add('hidden');
+function showLoginForm(){$('authTitle').textContent='Đăng nhập';$('loginForm').classList.remove('hidden');$('registerForm').classList.add('hidden')}
+$('showRegister').onclick=()=>{$('authTitle').textContent='Đăng ký tài khoản học sinh';$('loginForm').classList.add('hidden');$('registerForm').classList.remove('hidden')};
+$('backLogin').onclick=showLoginForm;
+const ACCOUNTS_KEY='goc6a4_student_accounts_v1';
+const getAccounts=()=>{try{return JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||'[]')}catch(e){return []}};
+$('registerForm').onsubmit=e=>{
+ e.preventDefault();
+ const name=$('regName').value.trim(),u=$('regUser').value.trim(),pw=$('regPass').value,pw2=$('regPass2').value;
+ if(!name||!u||!pw)return alert('Em hãy nhập đầy đủ thông tin.');
+ if(u.length<4)return alert('Tên tài khoản cần ít nhất 4 ký tự.');
+ if(pw.length<6)return alert('Mật khẩu cần ít nhất 6 ký tự.');
+ if(pw!==pw2)return alert('Hai lần nhập mật khẩu chưa khớp.');
+ const accounts=getAccounts();
+ if(accounts.some(a=>a.username.toLowerCase()===u.toLowerCase()))return alert('Tên tài khoản này đã được sử dụng.');
+ accounts.push({name,username:u,password:pw});
+ try{localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(accounts));$('registerForm').reset();$('user').value=u;$('role').value='student';showLoginForm();alert('Đăng ký thành công. Em hãy đăng nhập bằng tài khoản vừa tạo.')}
+ catch(err){alert('Không lưu được tài khoản trong trình duyệt.')}
+};
+$('loginForm').onsubmit=e=>{
+ e.preventDefault();let role=$('role').value,u=$('user').value.trim(),pw=$('pass').value;
+ if(role==='admin'&&(u.toLowerCase()!=='trang250282@gmail.com'||pw!=='Admin@123'))return alert('Thông tin đăng nhập quản trị không đúng.');
+ if(role==='student'){
+  const account=getAccounts().find(a=>a.username.toLowerCase()===u.toLowerCase()&&a.password===pw);
+  if(!account)return alert('Tài khoản hoặc mật khẩu chưa đúng. Nếu chưa có tài khoản, hãy chọn Đăng ký tài khoản.');
+  u=account.username;
+ }
+ session={role,user:u};$('who').textContent=(role==='admin'?'Quản trị: ':'Học sinh: ')+u;$('loginOpen').classList.add('hidden');$('logout').classList.remove('hidden');$('modal').classList.add('hidden');
+ if(role==='admin'){$('adminNav').classList.remove('hidden');go('admin')}else{$('student').value=u;go('share');renderMyPosts()}
+};
+$('logout').onclick=()=>{session=null;$('who').textContent='Khách';$('loginOpen').classList.remove('hidden');$('logout').classList.add('hidden');$('adminNav').classList.add('hidden');go('home')};
+function record(type,title,content,student){let a=load();a.unshift({id:Date.now()+Math.random(),time:new Date().toLocaleString('vi-VN'),cls:'6A4',student,type,title,content,status:'Chưa xử lý'});save(a)}
+$('shareForm').onsubmit=e=>{e.preventDefault();if(!session)return alert('Em hãy đăng nhập trước.');record('Chia sẻ',$('title').value,$('content').value,$('anon').checked?'Ẩn danh':$('student').value);e.target.reset();$('student').value=session.user;mine();alert('Đã lưu trong trình duyệt này. Chưa gửi lên máy chủ hoặc Google Sheets.')};
+function mine(){if(!session){$('mine').textContent='Đăng nhập để xem nội dung của em.';return}let a=load().filter(x=>x.student===session.user);$('mine').innerHTML=a.length?a.map(x=>`<div class="item"><b>${esc(x.title)}</b> <span class="pill">${esc(x.status)}</span><small><br>${esc(x.time)}</small><p>${esc(x.content)}</p></div>`).join(''):'Chưa có nội dung nào được gửi bằng tài khoản này.'}
+function reply(q){let s=q.toLowerCase();if(/đánh|đe dọa|bắt nạt|tự làm đau|không muốn sống|nguy hiểm/.test(s))return'Điều em kể liên quan đến sự an toàn. Hãy tìm gặp ngay giáo viên, cha mẹ hoặc người lớn đáng tin cậy ở gần để được hỗ trợ trực tiếp. Nếu nguy hiểm đang xảy ra, hãy đến nơi an toàn và nhờ người lớn/cơ quan hỗ trợ khẩn cấp. Đừng chỉ chờ AI.';if(/giận|tức|nóng|trêu|chọc/.test(s))return'Mình hiểu em có thể đang tức giận hoặc bị tổn thương. Em thử: 1) Tạm dừng, không đáp trả khi đang nóng; 2) Hít thở chậm; 3) Khi bình tĩnh, nói “Mình cảm thấy... khi...”; 4) Nếu sự việc tiếp diễn, chia sẻ với giáo viên hoặc người lớn tin cậy.';if(/buồn|khóc|cô đơn|lo lắng|sợ/.test(s))return'Cảm ơn em đã chia sẻ. Cảm xúc của em đáng được lắng nghe. Hãy gọi tên cảm xúc, hít thở chậm và trò chuyện với người em tin tưởng. Nếu cảm giác kéo dài, hãy nói với giáo viên hoặc cha mẹ.';return'Hãy thử mô tả điều đã xảy ra, cảm xúc của em và điều em mong muốn. Bình tĩnh, chọn cách ứng xử an toàn và trao đổi với người lớn đáng tin cậy khi cần. Đây là phản hồi mô phỏng; giáo viên có thể hỗ trợ tình huống cụ thể.'}
+function chat(w,t,ai=false){let d=document.createElement('div');d.className='chat'+(ai?' ai':'');d.innerHTML='<b>'+esc(w)+':</b> '+esc(t);$('chat').appendChild(d)}
+$('aiForm').onsubmit=e=>{e.preventDefault();let q=$('question').value.trim();lastQ=q;chat('Em',q);chat('Trợ lý AI mô phỏng',reply(q),true);$('question').value=''};
+$('toTeacher').onclick=()=>{if(!lastQ)return alert('Em hãy nhập câu hỏi trước.');if(!session)return alert('Đăng nhập để gửi câu hỏi cho giáo viên.');record('Hỏi đáp','Câu hỏi gửi giáo viên',lastQ,session.user);alert('Đã lưu câu hỏi trong bản demo; chưa kết nối Google Sheets.')};
+function admin(){if(!session||session.role!=='admin')return go('home');let a=load();if(typeof renderPendingPosts==='function')renderPendingPosts();if(typeof renderPendingResources==='function')renderPendingResources();if(typeof renderResources==='function')renderResources();if(typeof renderSurveyStats==='function')renderSurveyStats();$('total').textContent=a.length;$('shares').textContent=a.filter(x=>x.type==='Chia sẻ').length;$('qs').textContent=a.filter(x=>x.type==='Hỏi đáp').length;$('pending').textContent=a.filter(x=>x.status==='Chưa xử lý').length;$('rows').innerHTML=a.length?a.map(x=>`<tr><td>${esc(x.time)}</td><td>${esc(x.cls)}</td><td>${esc(x.student)}</td><td>${esc(x.type)}</td><td><b>${esc(x.title)}</b><br>${esc(x.content)}</td><td>${esc(x.status)}</td><td><button class="soft" onclick="done('${x.id}')">Đã xử lý</button></td></tr>`).join(''):'<tr><td colspan="7">Chưa có dữ liệu.</td></tr>'}
+window.done=id=>{let a=load(),x=a.find(z=>String(z.id)===id);if(x)x.status='Đã phản hồi';save(a);admin()};$('refresh').onclick=()=>{admin();renderPendingPosts();renderPendingResources();renderResources();renderSurveyStats()};
+$('csv').onclick=()=>{if(!session||session.role!=='admin')return alert('Chỉ quản trị viên mới được xuất.');let a=load(),head=['Thời gian','Lớp','Người gửi','Loại','Tiêu đề','Nội dung','Trạng thái'],rows=a.map(x=>[x.time,x.cls,x.student,x.type,x.title,x.content,x.status]);let csv=[head,...rows].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');let blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),el=document.createElement('a');el.href=url;el.download='Du_lieu_chia_se_lop_6A4.csv';el.click();URL.revokeObjectURL(url)};
+
+// Bộ câu hỏi tự nhận biết cảm xúc: mỗi trạng thái gồm 5 phát biểu.
+const emotionQuizData = {
+ happy:{title:'😊 Tự nhận biết trạng thái vui vẻ',questions:[
+ 'Trong 7 ngày qua, em có cảm thấy vui khi đến trường hoặc tham gia hoạt động ở lớp không?',
+ 'Em có tìm thấy niềm vui từ những việc nhỏ hằng ngày không?',
+ 'Em có cảm thấy hào hứng khi học tập, vui chơi hoặc trò chuyện với bạn bè không?',
+ 'Em có dễ nhận ra và trân trọng những điều tích cực xảy ra với mình không?',
+ 'Em có muốn chia sẻ niềm vui của mình với người khác không?']},
+ anxiety:{title:'😟 Tự nhận biết trạng thái lo lắng',questions:[
+ 'Em có thường suy nghĩ nhiều về một việc sắp xảy ra và khó yên tâm không?',
+ 'Em có cảm thấy bồn chồn khi nghĩ đến bài kiểm tra, nhiệm vụ hoặc việc ở trường không?',
+ 'Em có khó tập trung vì trong đầu có nhiều điều khiến em lo lắng không?',
+ 'Khi gặp việc chưa biết cách giải quyết, em có cảm thấy căng thẳng hoặc bất an không?',
+ 'Em có khó thư giãn hoặc khó ngủ vì cứ nghĩ về điều làm mình lo không?']},
+ anger:{title:'😠 Tự nhận biết trạng thái tức giận',questions:[
+ 'Em có dễ bực bội khi bị trêu chọc hoặc không được như ý không?',
+ 'Khi tức giận, em có thấy tim đập nhanh, nóng mặt hoặc căng người không?',
+ 'Em có muốn quát to, nói lời làm bạn buồn hoặc đập phá đồ vật khi tức giận không?',
+ 'Sau một bất đồng, em có khó bình tĩnh trở lại không?',
+ 'Em có thường nghĩ lại chuyện khiến mình tức giận trong thời gian dài không?']},
+ sad:{title:'😢 Tự nhận biết trạng thái buồn bã',questions:[
+ 'Trong 7 ngày qua, em có thường cảm thấy buồn hoặc hụt hẫng không?',
+ 'Em có ít hứng thú với những hoạt động trước đây em từng yêu thích không?',
+ 'Em có muốn ở một mình vì cảm thấy không vui không?',
+ 'Em có dễ xúc động hoặc muốn khóc khi nghĩ về một chuyện đã xảy ra không?',
+ 'Em có cảm thấy khó chia sẻ nỗi buồn với người khác không?']},
+ shame:{title:'😳 Tự nhận biết trạng thái xấu hổ',questions:[
+ 'Em có ngại phát biểu vì sợ trả lời sai trước lớp không?',
+ 'Em có lo lắng người khác sẽ chê cười khi em mắc lỗi không?',
+ 'Sau khi làm điều chưa tốt, em có thường tự trách mình quá nhiều không?',
+ 'Em có tránh tham gia hoạt động vì sợ mọi người chú ý đến mình không?',
+ 'Em có khó nói ra suy nghĩ của mình vì sợ bị đánh giá không?']},
+ lonely:{title:'😔 Tự nhận biết trạng thái cô đơn',questions:[
+ 'Em có cảm thấy mình ít có người để trò chuyện khi gặp chuyện buồn không?',
+ 'Ở lớp hoặc trong giờ ra chơi, em có lúc cảm thấy mình đứng ngoài nhóm bạn không?',
+ 'Em có mong muốn được bạn bè quan tâm nhưng chưa biết cách bắt chuyện không?',
+ 'Em có cảm thấy không ai hiểu điều mình đang nghĩ hoặc cảm nhận không?',
+ 'Em có thường giữ chuyện buồn trong lòng vì nghĩ rằng không có ai lắng nghe không?']}
+};
+let currentEmotionKey=null;
+const scaleOptions=[['Không bao giờ',0],['Hiếm khi',1],['Thỉnh thoảng',2],['Thường xuyên',3]];
+function openEmotionQuiz(key){
+ currentEmotionKey=key;const data=emotionQuizData[key];$('quizTitle').textContent=data.title;
+ $('emotionResult').classList.add('hidden');
+ $('emotionQuizForm').innerHTML=data.questions.map((q,i)=>`<fieldset class="quiz-question"><legend>Câu ${i+1}. ${q}</legend><div class="quiz-options">${scaleOptions.map(([label,val])=>`<label class="quiz-option"><input type="radio" name="emotionQ${i}" value="${val}" required> ${label}</label>`).join('')}</div></fieldset>`).join('');
+ $('emotionQuiz').classList.remove('hidden');$('emotionQuiz').scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.querySelectorAll('.quiz-start').forEach(btn=>btn.addEventListener('click',()=>openEmotionQuiz(btn.dataset.emotion)));
+$('closeEmotionQuiz').addEventListener('click',()=>{$('emotionQuiz').classList.add('hidden');$('emotionResult').classList.add('hidden')});
+$('submitEmotionQuiz').addEventListener('click',()=>{
+ const form=$('emotionQuizForm');if(!form.reportValidity()){alert('Em hãy trả lời đủ 5 câu hỏi nhé.');return}
+ let score=0;for(let i=0;i<5;i++){const chosen=form.querySelector(`input[name="emotionQ${i}"]:checked`);score+=Number(chosen.value)}
+ let result='';
+ if(currentEmotionKey==='happy'){
+  result=score>=11?'Em đang ghi nhận khá nhiều cảm xúc tích cực. Hãy tiếp tục duy trì những hoạt động lành mạnh và chia sẻ niềm vui.':score>=6?'Niềm vui của em có lúc nhiều, có lúc ít. Hãy chú ý những hoạt động giúp em cảm thấy thoải mái.':'Gần đây em có thể chưa cảm nhận được nhiều niềm vui. Hãy thử trò chuyện với người em tin tưởng và tham gia hoạt động em yêu thích.';
+ }else{
+  result=score<=4?'Những biểu hiện này hiện xuất hiện ít. Em vẫn nên quan sát cảm xúc của mình và duy trì cách chăm sóc bản thân tích cực.':score<=9?'Một số biểu hiện xuất hiện ở mức thỉnh thoảng. Em hãy thử áp dụng kỹ năng phù hợp và chia sẻ nếu điều đó làm em khó chịu.':'Nhiều biểu hiện đang xuất hiện thường xuyên. Em nên trao đổi với giáo viên chủ nhiệm, cha mẹ hoặc người lớn em tin tưởng để được hỗ trợ.';
+ }
+ $('emotionResult').innerHTML='<b>Kết quả tham khảo: '+score+'/15 điểm.</b><br>'+result+'<br><br><b>Lưu ý:</b> Điểm số không kết luận em mắc vấn đề tâm lý nào. Nếu cảm xúc kéo dài, ảnh hưởng đến học tập/sinh hoạt hoặc em cảm thấy không an toàn, hãy tìm người lớn hỗ trợ trực tiếp.';
+ $('emotionResult').classList.remove('hidden');$('emotionResult').scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+
+
+// 10 tình huống thực tế kèm khảo sát lựa chọn và phản hồi hướng dẫn.
+const situationData=[
+ {title:'Bị bạn trêu chọc về ngoại hình',story:'Trong giờ ra chơi, một bạn nhiều lần trêu chọc ngoại hình của em. Em cảm thấy xấu hổ và tức giận.',options:['Bình tĩnh nói rõ rằng lời trêu chọc làm em khó chịu; nếu tiếp diễn, báo giáo viên.','Chửi lại bạn trước mặt cả lớp để bạn xấu hổ.','Im lặng chịu đựng dù việc trêu chọc lặp lại.'],best:0,feedback:'Em nên nói rõ cảm xúc bằng lời bình tĩnh, đặt giới hạn và tìm giáo viên hỗ trợ nếu hành vi tiếp diễn. Em không cần tự giải quyết một mình.'},
+ {title:'Bạn tự ý lấy đồ dùng học tập',story:'Em phát hiện bạn cùng bàn tự ý lấy bút hoặc thước của em mà chưa hỏi. Khi em hỏi, bạn tỏ vẻ khó chịu.',options:['Giật lại đồ và xô bạn.','Bình tĩnh hỏi bạn, nói rằng em không đồng ý việc lấy đồ khi chưa xin phép và đề nghị bạn trả lại.','Đăng chuyện này lên mạng để mọi người phê phán bạn.'],best:1,feedback:'Hãy trao đổi trực tiếp, rõ ràng và tôn trọng. Nếu đồ chưa được trả hoặc sự việc lặp lại, nhờ giáo viên chủ nhiệm hỗ trợ.'},
+ {title:'Hiểu lầm từ tin nhắn trong nhóm lớp',story:'Một tin nhắn của em bị bạn hiểu sai. Một số bạn trong nhóm chat bắt đầu tranh cãi và trách móc em.',options:['Nhắn thật nhiều lời tức giận để bảo vệ mình.','Chụp màn hình rồi đăng lên mạng xã hội để mọi người đứng về phía em.','Tạm dừng, giải thích ngắn gọn ý định của mình và trao đổi riêng nếu cần.'],best:2,feedback:'Tin nhắn dễ bị hiểu sai vì thiếu giọng điệu và nét mặt. Em nên bình tĩnh làm rõ ý, tránh tranh cãi công khai và nhờ giáo viên hỗ trợ nếu xung đột lan rộng.'},
+ {title:'Không được các bạn chọn vào nhóm',story:'Khi làm việc nhóm, các bạn nhanh chóng chia nhóm mà không ai rủ em tham gia. Em cảm thấy bị bỏ rơi.',options:['Chủ động hỏi nhóm còn vị trí hoặc đề nghị được nhận một nhiệm vụ cụ thể; nếu bị loại trừ nhiều lần, chia sẻ với giáo viên.','Bỏ về và không tham gia hoạt động nữa.','Nói xấu các bạn với nhóm khác.'],best:0,feedback:'Em có thể chủ động đề nghị tham gia bằng một nhiệm vụ cụ thể. Giáo viên cần biết nếu việc cô lập lặp lại để tổ chức nhóm công bằng và hỗ trợ em.'},
+ {title:'Bất đồng khi làm bài tập nhóm',story:'Em và một bạn có hai ý kiến khác nhau về cách trình bày sản phẩm. Cả hai đều cho rằng mình đúng.',options:['Không nghe bạn nói và tự làm theo ý mình.','Lần lượt trình bày lý do, cùng so sánh ưu điểm của mỗi cách và thống nhất phương án.','Bỏ mặc nhiệm vụ để nhóm tự giải quyết.'],best:1,feedback:'Mâu thuẫn ý kiến là bình thường. Hãy lắng nghe, dùng tiêu chí của nhiệm vụ để so sánh và thống nhất. Có thể hỏi giáo viên nếu nhóm vẫn chưa tìm được phương án.'},
+ {title:'Bị chê bai vì điểm kiểm tra thấp',story:'Em nhận điểm kiểm tra chưa tốt. Một vài bạn cười và nói rằng em học kém.',options:['Tự kết luận mình không có khả năng học tập.','Tức giận, xé bài kiểm tra.','Nhắc bạn không nên chê bai, sau đó xem lại lỗi sai và hỏi thầy cô cách cải thiện.'],best:2,feedback:'Một bài kiểm tra chưa phản ánh toàn bộ khả năng của em. Em có thể yêu cầu bạn dừng lời chê bai, xem lại phần chưa hiểu và nhờ thầy cô hướng dẫn.'},
+ {title:'Bị đổ lỗi khi đồ dùng chung bị hỏng',story:'Một đồ dùng của lớp bị hỏng. Dù em không làm, một số bạn nghi ngờ và đổ lỗi cho em.',options:['Giữ bình tĩnh, trình bày trung thực điều em biết và đề nghị cùng tìm hiểu sự việc.','Đổ lỗi ngược lại cho một bạn khác.','Đe dọa bạn để họ không nhắc đến chuyện này.'],best:0,feedback:'Hãy nói đúng sự thật, không suy đoán hoặc đổ lỗi ngược. Nếu chưa rõ nguyên nhân, đề nghị cả nhóm cùng kiểm tra và nhờ giáo viên xác minh công bằng.'},
+ {title:'Ảnh của em bị đăng khi chưa xin phép',story:'Một bạn chụp ảnh em trong lúc không thoải mái rồi đăng vào nhóm chat khiến em xấu hổ.',options:['Chia sẻ lại ảnh riêng tư của bạn để trả đũa.','Yêu cầu bạn gỡ ảnh, lưu lại bằng chứng nếu an toàn và báo giáo viên hoặc cha mẹ.','Tự gặp và đe dọa bạn.'],best:1,feedback:'Em có quyền được tôn trọng hình ảnh cá nhân. Hãy yêu cầu gỡ ảnh, không phát tán tiếp; lưu lại thông tin cần thiết và báo người lớn tin cậy để được hỗ trợ.'},
+ {title:'Chứng kiến một bạn bị bắt nạt',story:'Em nhìn thấy một nhóm bạn vây quanh, chế giễu và xô đẩy một học sinh khác ở sân trường.',options:['Đứng xem hoặc quay video để gửi cho bạn bè.','Một mình lao vào đánh trả nhóm bạn kia.','Không cổ vũ hay quay phát tán; tìm giáo viên/người lớn gần nhất và hỗ trợ bạn đến nơi an toàn nếu có thể.'],best:2,feedback:'Ưu tiên an toàn. Không đứng xem, cổ vũ hoặc tự đối đầu với nhóm gây bạo lực. Hãy báo ngay giáo viên hoặc người lớn gần nhất để can thiệp.'},
+ {title:'Rất tức giận và muốn đánh bạn',story:'Sau một cuộc tranh cãi, em cảm thấy nóng giận, nắm chặt tay và muốn đánh bạn ngay lúc đó.',options:['Tạm rời khỏi tình huống, hít thở chậm, không tiếp xúc khi đang mất bình tĩnh và nhờ người lớn hỗ trợ.','Đánh bạn để giải tỏa tức giận.','Rủ thêm bạn đến để gây áp lực.'],best:0,feedback:'Em hãy dừng hành động, tạo khoảng cách an toàn và tìm giáo viên/người lớn hỗ trợ. Khi bình tĩnh mới trao đổi về nguyên nhân. Không dùng bạo lực để giải quyết mâu thuẫn.'},
+ {title:'Bạn không cho em tham gia trò chơi',story:'Trong giờ ra chơi, một nhóm bạn nói em không được tham gia trò chơi dù em muốn chơi cùng. Em thấy buồn và bị gạt ra ngoài.',options:['Bình tĩnh hỏi xem em có thể tham gia ở lượt tiếp theo không; nếu thường xuyên bị loại trừ, chia sẻ với giáo viên.','Giành đồ chơi hoặc phá trò chơi của các bạn.','Rủ người khác tẩy chay lại nhóm bạn đó.'],best:0,feedback:'Em có thể trao đổi lịch sự và đề nghị được tham gia. Nếu việc loại trừ lặp lại, hãy nói với giáo viên để được hỗ trợ xây dựng hoạt động hòa nhập.'},
+ {title:'Bạn hiểu nhầm khi em góp ý',story:'Em góp ý để nhóm làm bài tốt hơn nhưng bạn cho rằng em chê bai và giận dỗi.',options:['Nói rằng bạn quá nhạy cảm và không cần tham gia nữa.','Giải thích rằng em muốn góp ý cho công việc, lắng nghe cảm nhận của bạn và chọn lời nói nhẹ nhàng hơn.','Kể với các bạn khác rằng bạn không biết tiếp thu.'],best:1,feedback:'Hãy làm rõ mục đích góp ý, dùng lời nói tôn trọng và lắng nghe cảm xúc của bạn. Có thể thống nhất cách góp ý cụ thể, tập trung vào nhiệm vụ thay vì đánh giá con người.'},
+ {title:'Em bị so sánh với anh chị hoặc bạn bè',story:'Người lớn hoặc bạn bè thường so sánh kết quả học tập của em với người khác khiến em thấy áp lực và tự ti.',options:['Cho rằng mình không thể tiến bộ.','Tức giận và tranh cãi gay gắt ngay lập tức.','Nói rõ cảm giác của mình, đề nghị được ghi nhận sự tiến bộ của bản thân và đặt mục tiêu vừa sức.'],best:2,feedback:'Mỗi người có điểm mạnh và tốc độ tiến bộ riêng. Em hãy chia sẻ cảm xúc với người lớn, tập trung vào mục tiêu cá nhân và ghi nhận những cố gắng của mình.'},
+ {title:'Em mắc lỗi trong giờ học',story:'Em trả lời sai trước lớp và nghe thấy vài tiếng cười. Em rất ngượng và không muốn phát biểu nữa.',options:['Tự nhắc rằng sai sót là cơ hội học tập, lắng nghe lời giải thích và thử phát biểu lại khi sẵn sàng.','Bỏ học hoặc không làm bài nữa.','Mắng những bạn đã cười mình.'],best:0,feedback:'Ai cũng có thể trả lời sai. Em hãy xem mình chưa hiểu ở đâu, hỏi thầy cô khi cần và từng bước tự tin tham gia lại. Giáo viên cũng cần xây dựng môi trường không chế giễu lỗi sai.'},
+ {title:'Bạn mượn đồ nhưng làm mất',story:'Em cho bạn mượn một món đồ học tập. Khi trả lại, bạn nói đã làm mất và hai bạn bắt đầu căng thẳng.',options:['Đe dọa bạn phải mua ngay món đồ mới.','Bình tĩnh hỏi lại sự việc, cùng thống nhất cách khắc phục phù hợp; nhờ giáo viên hỗ trợ nếu không thống nhất được.','Đăng tên bạn lên mạng để mọi người chỉ trích.'],best:1,feedback:'Hãy trao đổi rõ ràng, không đe dọa hay bêu tên nhau. Hai bạn có thể thống nhất cách bồi hoàn phù hợp và nhờ giáo viên hỗ trợ nếu cần.'},
+ {title:'Em nhận được lời bình luận làm tổn thương trên mạng',story:'Một tài khoản trong nhóm lớp viết bình luận chê bai em. Em đọc được và cảm thấy tức giận, buồn bã.',options:['Viết lời xúc phạm lại để trả đũa.','Chia sẻ bình luận cho nhiều người để công kích tài khoản đó.','Không đáp trả bằng lời xúc phạm; lưu lại nội dung, chặn/báo cáo nếu cần và nói với cha mẹ hoặc giáo viên.'],best:2,feedback:'Không tiếp tục cuộc công kích. Hãy lưu bằng chứng an toàn, sử dụng chức năng chặn/báo cáo và nhờ người lớn hỗ trợ. Nếu có đe dọa hoặc thông tin riêng tư bị phát tán, cần báo ngay.'},
+ {title:'Hai người bạn thân giận nhau và kéo em vào',story:'Hai người bạn thân xảy ra mâu thuẫn, mỗi người đều muốn em đứng về phía mình và nói xấu người còn lại.',options:['Lắng nghe nhưng không tiếp tay nói xấu; khuyên hai bạn bình tĩnh trao đổi trực tiếp hoặc nhờ giáo viên hỗ trợ.','Chọn một bên và lan truyền chuyện riêng của người kia.','Kể thêm chuyện để hai bạn càng giận nhau.'],best:0,feedback:'Em không cần đứng về một phía hay làm người phân xử. Hãy giữ thái độ công bằng, không lan truyền chuyện riêng và khuyến khích hai bạn tìm cách trao đổi an toàn.'},
+ {title:'Em bị hiểu lầm là không hoàn thành nhiệm vụ',story:'Nhóm cho rằng em không làm phần việc được giao, trong khi em đã thực hiện nhưng chưa kịp gửi sản phẩm.',options:['Bình tĩnh đưa ra phần việc đã làm, giải thích tiến độ và cùng nhóm thống nhất thời hạn gửi rõ ràng.','Cãi nhau và bỏ khỏi nhóm.','Xóa phần việc của mình để nhóm gặp khó khăn.'],best:0,feedback:'Hãy trao đổi dựa trên thông tin cụ thể, cho nhóm xem phần việc đã hoàn thành và thống nhất cách cập nhật tiến độ. Lần sau nên báo sớm nếu có khó khăn.'},
+ {title:'Em thấy lo lắng khi phải trình bày trước lớp',story:'Đến lượt thuyết trình, em hồi hộp, tay run và sợ các bạn cười nếu nói sai.',options:['Xin nghỉ phần trình bày mà không trao đổi với ai.','Chuẩn bị ý chính, tập nói trước người thân hoặc bạn tin cậy, hít thở chậm và nhờ giáo viên động viên.','Tự trách mình yếu kém vì hồi hộp.'],best:1,feedback:'Hồi hộp trước khi trình bày là điều nhiều người gặp. Em hãy chuẩn bị từng ý, luyện tập, hít thở chậm và bắt đầu từ phần ngắn. Có thể trao đổi với giáo viên để được hỗ trợ.'},
+ {title:'Em phát hiện bạn bị cô lập trong lớp',story:'Một bạn mới chuyển đến thường ngồi một mình, ít được các bạn trò chuyện. Em nhận thấy bạn có vẻ buồn.',options:['Chủ động chào hỏi, mời bạn tham gia hoạt động phù hợp và báo giáo viên nếu bạn tiếp tục bị cô lập.','Mặc kệ vì nghĩ đó không phải việc của mình.','Trêu bạn vì bạn ít nói.'],best:0,feedback:'Một lời chào hoặc lời mời tham gia có thể giúp bạn cảm thấy được đón nhận. Hãy tôn trọng sự khác biệt, không ép buộc và báo giáo viên nếu có dấu hiệu cô lập hoặc bắt nạt.'}
+
+];
+function renderSituations(){
+ const host=$('situationList');if(!host)return;
+ host.innerHTML=`
+ <div class="situation-index">
+  <h4>Danh sách 20 tình huống</h4>
+  <p>Em hãy chọn một tình huống để xem nội dung và trả lời khảo sát tình huống đó.</p>
+  <div class="situation-index-grid">${situationData.map((x,i)=>`<button type="button" class="soft situation-index-btn" data-situation="${i}">Tình huống ${i+1}</button>`).join('')}</div>
+ </div>
+ <div id="situationDetail" class="hidden"></div>`;
+ host.querySelectorAll('.situation-index-btn').forEach(btn=>btn.addEventListener('click',()=>{
+  const idx=Number(btn.dataset.situation),x=situationData[idx],detail=$('situationDetail');
+  detail.classList.remove('hidden');
+  detail.innerHTML=`<article class="situation-card" id="situation-${idx}">
+   <div class="situation-detail-head"><h4>Tình huống ${idx+1}: ${x.title}</h4><button type="button" class="soft" id="backSituationList">← Danh sách tình huống</button></div>
+   <p>${x.story}</p>
+   <b>Em sẽ chọn cách xử lý nào?</b>
+   <form class="situation-form" data-index="${idx}">
+    <div class="situation-options">${x.options.map((op,j)=>`<label><input type="radio" name="situationChoice${idx}" value="${j}" required><span>${String.fromCharCode(65+j)}. ${op}</span></label>`).join('')}</div>
+    <button type="submit">Gửi lựa chọn và xem gợi ý</button>
+   </form><div class="situation-feedback hidden" id="situation-feedback-${idx}" aria-live="polite"></div>
+  </article>`;
+  $('backSituationList').addEventListener('click',()=>{detail.classList.add('hidden');detail.innerHTML='';});
+  detail.querySelector('.situation-form').addEventListener('submit',e=>{
+   e.preventDefault();const chosen=e.currentTarget.querySelector('input:checked');if(!chosen){alert('Em hãy chọn một phương án.');return}
+   const isBest=Number(chosen.value)===x.best,feedback=$('situation-feedback-'+idx);
+   feedback.innerHTML=(isBest?'<strong>🌟 Lựa chọn phù hợp!</strong>':'<strong>💡 Mình cùng suy nghĩ thêm nhé.</strong>')+'<br>'+x.feedback+'<br><br><b>Ghi nhớ:</b> Ưu tiên bình tĩnh, tôn trọng, an toàn và tìm người lớn hỗ trợ khi cần.';
+   feedback.classList.remove('hidden');feedback.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+  detail.scrollIntoView({behavior:'smooth',block:'start'});
+ }));
+}
+renderSituations();
+
+
+// Banner trang chủ: quản trị viên chọn ảnh, xem trước, lưu hoặc gỡ.
+const BANNER_KEY='goc6a4_home_banner_v1';
+let pendingBannerData='';
+function applyBanner(data){
+ const img=$('heroBannerImage'),hero=$('heroBanner');
+ if(data){img.src=data;img.classList.remove('hidden');hero.classList.add('has-image')}
+ else{img.removeAttribute('src');img.classList.add('hidden');hero.classList.remove('has-image')}
+}
+function loadBanner(){try{applyBanner(localStorage.getItem(BANNER_KEY)||'')}catch(e){applyBanner('')}}
+loadBanner();
+$('bannerFile').addEventListener('change',e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ if(!/^image\/(png|jpeg|webp)$/.test(file.type)){alert('Vui lòng chọn ảnh PNG, JPG hoặc WEBP.');e.target.value='';return}
+ if(file.size>2*1024*1024){alert('Ảnh vượt quá 2 MB. Vui lòng chọn ảnh nhẹ hơn.');e.target.value='';return}
+ const reader=new FileReader();
+ reader.onload=()=>{pendingBannerData=String(reader.result);$('bannerPreview').src=pendingBannerData;$('bannerPreviewWrap').classList.remove('hidden')};
+ reader.onerror=()=>alert('Không đọc được ảnh. Vui lòng thử lại.');
+ reader.readAsDataURL(file);
+});
+$('saveBanner').addEventListener('click',()=>{
+ if(!session||session.role!=='admin')return alert('Chỉ quản trị viên mới được thay đổi banner.');
+ if(!pendingBannerData)return alert('Em/Thầy cô hãy chọn ảnh banner trước.');
+ try{localStorage.setItem(BANNER_KEY,pendingBannerData);applyBanner(pendingBannerData);$('bannerPreviewWrap').classList.add('hidden');$('bannerFile').value='';pendingBannerData='';alert('Đã lưu và hiển thị banner trên trang chủ của trình duyệt này.')}
+ catch(e){alert('Không lưu được ảnh. Có thể dung lượng lưu trữ trình duyệt đã đầy. Hãy chọn ảnh nhỏ hơn.')}
+});
+$('removeBanner').addEventListener('click',()=>{
+ if(!session||session.role!=='admin')return alert('Chỉ quản trị viên mới được thay đổi banner.');
+ localStorage.removeItem(BANNER_KEY);pendingBannerData='';$('bannerFile').value='';$('bannerPreviewWrap').classList.add('hidden');applyBanner('');alert('Đã gỡ banner. Trang chủ trở về giao diện mặc định.');
+});
+
+
+// Bộ đếm lượt mở website trên trình duyệt hiện tại (bản thử nghiệm cục bộ).
+const VISIT_KEY='goc6a4_local_visits_v1';
+let visitTotal=Number(localStorage.getItem(VISIT_KEY)||0)+1;
+localStorage.setItem(VISIT_KEY,String(visitTotal));
+if($('visitCount'))$('visitCount').textContent=visitTotal.toLocaleString('vi-VN');
+
+// Bài đăng hoạt động: học sinh gửi -> giáo viên duyệt -> mới hiển thị công khai.
+const POSTS_KEY='goc6a4_activity_posts_v1';
+const loadPosts=()=>{try{return JSON.parse(localStorage.getItem(POSTS_KEY)||'[]')}catch(e){return []}};
+const savePosts=a=>localStorage.setItem(POSTS_KEY,JSON.stringify(a));
+const safeMediaType=(file,kind)=>kind==='image'?/^image\/(jpeg|png|webp)$/.test(file.type):/^video\/(mp4|webm)$/.test(file.type);
+function readFileAsDataURL(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=reject;r.readAsDataURL(file)})}
+function mediaMarkup(post){
+ if(!post.mediaData)return '';
+ if(post.mediaKind==='image')return `<img class="post-media" src="${post.mediaData}" alt="Ảnh hoạt động lớp 6A4">`;
+ if(post.mediaKind==='video')return `<video class="post-media" controls preload="metadata" src="${post.mediaData}"></video>`;
+ return '';
+}
+function renderApprovedPosts(){
+ const target=$('approvedPosts');if(!target)return;
+ const posts=loadPosts().filter(x=>x.status==='Đã duyệt');
+ target.innerHTML=posts.length?posts.map(x=>`<article class="post-card"><h4>${esc(x.title)}</h4><span class="pill">${esc(x.author)} · ${esc(x.time)}</span><p>${esc(x.body)}</p>${mediaMarkup(x)}</article>`).join(''):'<p>Chưa có bài đăng được giáo viên duyệt.</p>';
+}
+function renderMyPosts(){
+ const target=$('myPosts');if(!target)return;
+ if(!session||session.role!=='student'){target.innerHTML='<p>Đăng nhập bằng tài khoản học sinh để xem bài đăng của em.</p>';return}
+ const posts=loadPosts().filter(x=>x.owner===session.user);
+ target.innerHTML=posts.length?posts.map(x=>`<article class="post-card"><h4>${esc(x.title)}</h4><span class="post-status ${x.status==='Đã duyệt'?'approved':x.status==='Không duyệt'?'rejected':''}">${esc(x.status)}</span><p>${esc(x.body)}</p>${x.status==='Không duyệt'&&x.reason?`<p><b>Ghi chú của giáo viên:</b> ${esc(x.reason)}</p>`:''}</article>`).join(''):'<p>Em chưa gửi bài đăng nào.</p>';
+}
+$('openPostForm').addEventListener('click',()=>{
+ if(!session||session.role!=='student'){alert('Em hãy đăng nhập bằng tài khoản học sinh để đăng bài.');$('modal').classList.remove('hidden');return}
+ $('postFormPanel').classList.remove('hidden');
+});
+$('cancelPost').addEventListener('click',()=>{$('postFormPanel').classList.add('hidden');$('activityPostForm').reset()});
+$('activityPostForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!session||session.role!=='student'){alert('Chỉ tài khoản học sinh mới gửi bài đăng.');return}
+ const image=$('postImage').files[0],video=$('postVideo').files[0];
+ if(image&&video){alert('Trong bản thử nghiệm, mỗi bài chỉ tải một ảnh hoặc một video.');return}
+ const file=image||video,kind=image?'image':video?'video':'';
+ if(file){
+  if(!safeMediaType(file,kind)){alert('Định dạng tệp chưa được hỗ trợ.');return}
+  const max=kind==='image'?800*1024:1024*1024;
+  if(file.size>max){alert(kind==='image'?'Ảnh vượt quá 800 KB.':'Video vượt quá 1 MB.');return}
+ }
+ try{
+  const mediaData=file?await readFileAsDataURL(file):'';
+  const post={id:Date.now()+Math.random(),title:$('postTitle').value.trim(),body:$('postText').value.trim(),author:session.user,owner:session.user,time:new Date().toLocaleString('vi-VN'),mediaKind:kind,mediaData,status:'Chờ duyệt',reason:''};
+  const all=loadPosts();all.unshift(post);savePosts(all);
+  $('activityPostForm').reset();$('postFormPanel').classList.add('hidden');
+  renderMyPosts();alert('Bài đăng đã được gửi và đang chờ giáo viên duyệt. Bài chưa hiển thị công khai.');
+ }catch(err){alert('Không lưu được bài đăng. Bộ nhớ trình duyệt có thể đã đầy; hãy thử tệp nhỏ hơn.')}
+});
+function renderPendingPosts(){
+ const target=$('pendingPosts');if(!target)return;
+ const pending=loadPosts().filter(x=>x.status==='Chờ duyệt');
+ target.innerHTML=pending.length?pending.map(x=>`<article class="post-card" id="review-${x.id}"><h4>${esc(x.title)}</h4><span class="pill">${esc(x.author)} · ${esc(x.time)}</span><p>${esc(x.body)}</p>${mediaMarkup(x)}<div class="post-actions"><button type="button" onclick="approveActivityPost('${x.id}')">Duyệt và đăng</button><button type="button" class="soft" onclick="rejectActivityPost('${x.id}')">Không duyệt</button></div></article>`).join(''):'<p>Chưa có bài đăng chờ duyệt.</p>';
+}
+window.approveActivityPost=id=>{
+ if(!session||session.role!=='admin')return alert('Chỉ giáo viên/quản trị viên mới được duyệt bài.');
+ const a=loadPosts(),x=a.find(p=>String(p.id)===id);if(x){x.status='Đã duyệt';x.reason='';savePosts(a);renderPendingPosts();renderApprovedPosts();renderMyPosts()}
+};
+window.rejectActivityPost=id=>{
+ if(!session||session.role!=='admin')return alert('Chỉ giáo viên/quản trị viên mới được xử lý bài.');
+ const reason=prompt('Ghi chú ngắn cho học sinh (không bắt buộc):','Vui lòng chỉnh sửa nội dung hoặc hình ảnh trước khi gửi lại.');if(reason===null)return;
+ const a=loadPosts(),x=a.find(p=>String(p.id)===id);if(x){x.status='Không duyệt';x.reason=reason;savePosts(a);renderPendingPosts();renderMyPosts()}
+};
+renderApprovedPosts();
+
+
+// -------- Thư viện: mỗi chức năng chỉ mở khi người dùng nhấn đúng thẻ --------
+const RES_KEY='goc6a4_library_resources_v1';
+const loadResources=()=>{try{return JSON.parse(localStorage.getItem(RES_KEY)||'[]')}catch(e){return []}};
+const saveResources=a=>localStorage.setItem(RES_KEY,JSON.stringify(a));
+function resourceMedia(r){
+ if(!r.data)return '';
+ return r.kind==='video'?`<video class="resource-media" controls preload="metadata" src="${r.data}"></video>`:`<img class="resource-media" src="${r.data}" alt="${esc(r.title)}">`;
+}
+function resourceCard(r){
+ return `<article class="resource-card"><h4>${r.kind==='video'?'🎥':'🖼️'} ${esc(r.title)}</h4><span class="pill">${esc(r.author)} · ${esc(r.time||'')}</span><p>${esc(r.desc||'')}</p>${resourceMedia(r)}</article>`;
+}
+function renderResources(){
+ const all=loadResources();
+ for(const [kind,approvedId,mineId] of [['video','approvedVideos','myVideos'],['infographic','approvedInfographics','myInfographics']]){
+  const approved=all.filter(x=>x.kind===kind&&x.status==='Đã duyệt');
+  const ap=$(approvedId);if(ap)ap.innerHTML=approved.length?approved.map(resourceCard).join(''):`Chưa có ${kind==='video'?'video':'infographic'} được duyệt.`;
+  const mineBox=$(mineId);if(mineBox){
+   if(!session)mineBox.textContent='Đăng nhập để xem trạng thái tài liệu.';
+   else {const mine=all.filter(x=>x.kind===kind&&x.owner===session.user);mineBox.innerHTML=mine.length?mine.map(r=>`<div class="resource-card"><b>${esc(r.title)}</b> <span class="pill">${esc(r.status)}</span>${r.reason?`<p>Ghi chú: ${esc(r.reason)}</p>`:''}</div>`).join(''):'Em chưa gửi tài liệu nào.'}
+  }
+ }
+}
+function renderPendingResources(){
+ const box=$('pendingResources');if(!box)return;
+ const rows=loadResources().filter(x=>x.status==='Chờ duyệt');
+ box.innerHTML=rows.length?rows.map(r=>`<article class="resource-card"><h4>${esc(r.title)}</h4><span class="pill">${esc(r.author)} · ${esc(r.kind==='video'?'Video':'Infographic')}</span><p>${esc(r.desc||'')}</p>${resourceMedia(r)}<div class="actions"><button type="button" onclick="approveResource('${r.id}')">Duyệt và đăng</button><button type="button" class="soft" onclick="rejectResource('${r.id}')">Không duyệt</button></div></article>`).join(''):'Chưa có tài liệu chờ duyệt.';
+}
+document.querySelectorAll('.resource-form').forEach(form=>form.addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!session){alert('Em hãy đăng nhập trước khi gửi tài liệu.');$('modal').classList.remove('hidden');return}
+ const kind=form.dataset.kind,title=form.querySelector('.resource-title').value.trim(),desc=form.querySelector('.resource-desc').value.trim(),file=form.querySelector('.resource-file').files[0];
+ if(!file)return;
+ const valid=kind==='video'?/^video\/(mp4|webm)$/.test(file.type):/^image\/(jpeg|png|webp)$/.test(file.type);
+ if(!valid){alert(kind==='video'?'Chỉ chọn video MP4 hoặc WEBM.':'Chỉ chọn ảnh JPG, PNG hoặc WEBP.');return}
+ if(file.size>1.5*1024*1024){alert('Tệp vượt quá 1,5 MB trong bản thử nghiệm.');return}
+ try{
+  const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=reject;r.readAsDataURL(file)});
+  const item={id:String(Date.now()+Math.random()),kind,title,desc,data,owner:session.user,author:session.user,time:new Date().toLocaleString('vi-VN'),status:session.role==='admin'?'Đã duyệt':'Chờ duyệt',reason:''};
+  const all=loadResources();all.unshift(item);saveResources(all);form.reset();renderResources();renderPendingResources();
+  alert(session.role==='admin'?'Đã đăng tài liệu lên thư viện.':'Đã gửi tài liệu, đang chờ quản trị viên duyệt. Tài liệu chưa hiển thị công khai.');
+ }catch(err){alert('Không lưu được tệp. Hãy thử tệp nhỏ hơn.')}
+}));
+document.querySelectorAll('.library-choice').forEach(card=>{
+ const open=()=>{const target=card.dataset.library;$('libraryHome').classList.add('hidden');document.querySelectorAll('.library-subpage').forEach(x=>x.classList.add('hidden'));$('library-'+target).classList.remove('hidden');if(target==='survey')renderSurveyStats();if(target==='video'||target==='info')renderResources()};
+ card.addEventListener('click',open);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
+});
+document.querySelectorAll('.library-back').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.library-subpage').forEach(x=>x.classList.add('hidden'));$('libraryHome').classList.remove('hidden');
+}));
+window.approveResource=id=>{
+ if(!session||session.role!=='admin')return alert('Chỉ quản trị viên/giáo viên được duyệt.');
+ const a=loadResources(),r=a.find(x=>x.id===id);if(r){r.status='Đã duyệt';r.reason='';saveResources(a);renderPendingResources();renderResources()}
+};
+window.rejectResource=id=>{
+ if(!session||session.role!=='admin')return alert('Chỉ quản trị viên/giáo viên được xử lý.');
+ const reason=prompt('Ghi chú cho học sinh (không bắt buộc):','Vui lòng chỉnh sửa tài liệu trước khi gửi lại.');if(reason===null)return;
+ const a=loadResources(),r=a.find(x=>x.id===id);if(r){r.status='Không duyệt';r.reason=reason;saveResources(a);renderPendingResources();renderResources()}
+};
+
+// -------- Phiếu khảo sát: nhập theo đúng nội dung tài liệu đính kèm --------
+const surveyQuestions=[
+ {id:'s1q1',group:'Phiếu số 1',text:'Câu 1: Theo bạn, những biểu hiện nào sau đây là biểu hiện cảm xúc tiêu cực của học sinh?',multi:true,opts:['Xấu hổ','Khinh bỉ','Tội lỗi','Giận dữ','Ý kiến khác']},
+ {id:'s1q2',group:'Phiếu số 1',text:'Câu 2: Theo bạn, học sinh có những cảm xúc tiêu cực chủ yếu là:',opts:['Học sinh nam','Học sinh nữ','Cả hai','Không có']},
+ {id:'s1q3',group:'Phiếu số 1',text:'Câu 3: Hậu quả của cảm xúc tiêu cực?',opts:['Rất nghiêm trọng','Nghiêm trọng','Tương đối nghiêm trọng','Không nghiêm trọng']},
+ {id:'s1q4',group:'Phiếu số 1',text:'Câu 4: Cảm xúc tiêu cực nếu không được giải tỏa thì tỉ lệ dẫn đến hành vi tiêu cực là:',opts:['Rất cao','Cao','Trung bình','Thấp']},
+ {id:'s1q5',group:'Phiếu số 1',text:'Câu 5: Theo bạn, cảm xúc tiêu cực của học sinh có nguyên nhân chủ yếu là từ những yếu tố nào?',multi:true,opts:['Do các yếu tố tác động từ bên ngoài','Do sự phát triển của mạng xã hội','Do thiếu sự quan tâm giáo dục của nhà trường','Do hoàn cảnh gia đình']},
+ {id:'s1q6',group:'Phiếu số 1',text:'Câu 6: Xin bạn cho biết, kết quả học tập của những học sinh có cảm xúc tiêu cực như thế nào?',opts:['Vẫn có kết quả tốt','Ngày càng sa sút','Không ổn định, khi cao khi thấp','Kết quả học tập thấp, có khi rất thấp']},
+ {id:'s1q7',group:'Phiếu số 1',text:'Câu 7: Xin bạn cho biết, nhà trường đã có những biện pháp cụ thể để phát triển kỹ năng kiểm soát cảm xúc tiêu cực cho học sinh hay chưa?',opts:['Đang tìm biện pháp','Đã có và đang thực hiện có hiệu quả tốt','Đã có nhưng chưa hiệu quả','Chưa có']},
+ {id:'s1q8',group:'Phiếu số 1',text:'Câu 8: Bạn hãy cho biết, bản thân đã từng có những biểu hiện của cảm xúc tiêu cực hay chưa?',opts:['Đã từng có nhưng rất ít','Thỉnh thoảng','Thường xuyên','Chưa từng có']},
+ {id:'s1q9',group:'Phiếu số 1',text:'Câu 9: Theo bạn, việc phát triển kỹ năng kiểm soát cảm xúc tiêu cực của học sinh dễ hay khó?',opts:['Rất dễ','Rất khó','Không thể sửa chữa','Cần có quá trình']},
+ {id:'s1q10',group:'Phiếu số 1',text:'Câu 10: Theo bạn, nhà trường có cần thiết phải có những biện pháp phù hợp để phát triển kỹ năng kiểm soát cảm xúc cho học sinh không?',opts:['Không cần thiết','Cần thiết','Rất cần thiết','Bình thường']},
+ {id:'s1q11',group:'Phiếu số 1',text:'Câu 11: Theo bạn, để phát triển kỹ năng kiểm soát cảm xúc tiêu cực cho học sinh thì nhà trường cần phải có các hoạt động trợ giúp như thế nào?',multi:true,opts:['Trợ giúp tư vấn tâm lý','Tổ chức các câu lạc bộ','Tổ chức hoạt động ngoại khóa, trải nghiệm','Tổ chức hoạt động văn hóa, văn nghệ, thể thao']},
+ {id:'s2',group:'Phiếu số 2',text:'Phiếu số 2: Những nhóm cảm xúc tiêu cực của học sinh tại trường THCS (chọn những cảm xúc em nhận thấy/có trải nghiệm)',multi:true,opts:['Đau khổ','Ghê tởm','Xấu hổ','Căm giận','Khinh bỉ','Khiếp sợ','Giận dữ','Tội lỗi']},
+ {id:'s3q1',group:'Phiếu số 3',text:'Câu 1: Những cảm xúc tiêu cực cần được chia sẻ – Với gia đình',opts:['Chia sẻ trực tiếp','Chia sẻ gián tiếp','Âm thầm chịu đựng','Ý kiến khác']},
+ {id:'s3q2',group:'Phiếu số 3',text:'Câu 2: Những cảm xúc tiêu cực cần được chia sẻ – Với thầy cô',opts:['Chia sẻ trực tiếp','Chia sẻ gián tiếp','Âm thầm chịu đựng','Ý kiến khác']},
+ {id:'s3q3',group:'Phiếu số 3',text:'Câu 3: Những cảm xúc tiêu cực cần được chia sẻ – Với bạn bè',opts:['Chia sẻ trực tiếp','Chia sẻ gián tiếp','Âm thầm chịu đựng','Ý kiến khác']},
+ {id:'s4',group:'Phiếu số 4',text:'Phiếu số 4: Bạn cho biết cách thức kiểm soát cảm xúc tiêu cực của bạn',multi:true,opts:['Âm thầm chịu đựng','Tự mình giải quyết theo cách riêng','Tìm hiểu qua các phương tiện thông tin','Chia sẻ qua Zalo, Facebook','Tâm sự với bạn bè','Tâm sự với thầy cô','Tâm sự với bố mẹ','Ý kiến khác']},
+ {id:'s5',group:'Phiếu số 5',text:'Phiếu số 5: Bạn cho biết ý thức thường xuyên tự kiểm soát cảm xúc tiêu cực của bạn',opts:['Luôn luôn','Thỉnh thoảng','Ít khi','Không bao giờ']}
+];
+const SURVEY_KEY='goc6a4_survey_responses_v1';
+const loadSurvey=()=>{try{return JSON.parse(localStorage.getItem(SURVEY_KEY)||'[]')}catch(e){return []}};
+function renderSurveyForm(){
+ const host=$('surveyFormHost');if(!host)return;
+ let last='';host.innerHTML='<form id="studentSurveyForm" class="formgrid"><div class="row"><label>Mã học sinh / tên tài khoản<input id="surveyStudent" required maxlength="60" placeholder="Nhập mã hoặc tài khoản học sinh"></label><label>Lớp<input id="surveyClass" value="6A4" required maxlength="20"></label></div>'+surveyQuestions.map(q=>{
+  const heading=q.group!==last?`<h4>${q.group}</h4>`:'';last=q.group;
+  return `${heading}<fieldset class="survey-q"><legend>${q.text}</legend><div class="survey-options">${q.opts.map((op,i)=>`<label class="survey-option"><input type="${q.multi?'checkbox':'radio'}" name="${q.id}" value="${esc(op)}" ${q.multi?'':'required'}> ${esc(op)}</label>`).join('')}</div></fieldset>`;
+ }).join('')+'<div class="note">Nếu chọn “Ý kiến khác”, có thể ghi rõ ý kiến ở ô bên dưới (không bắt buộc).</div><label>Ý kiến khác / chia sẻ thêm<textarea id="surveyOther" maxlength="1000" placeholder="Không bắt buộc"></textarea></label><button type="submit">Gửi phiếu khảo sát</button></form>';
+ $('studentSurveyForm').addEventListener('submit',e=>{
+  e.preventDefault();const result={id:String(Date.now()+Math.random()),student:$('surveyStudent').value.trim(),className:$('surveyClass').value.trim(),time:new Date().toLocaleString('vi-VN'),answers:{}};
+  for(const q of surveyQuestions){const checked=[...document.querySelectorAll(`[name="${q.id}"]:checked`)].map(x=>x.value);if(!q.multi&&!checked.length){alert('Em hãy trả lời đầy đủ các câu hỏi.');return}result.answers[q.id]=checked}
+  result.other=$('surveyOther').value.trim();const all=loadSurvey();all.push(result);
+  try{localStorage.setItem(SURVEY_KEY,JSON.stringify(all));e.target.reset();$('surveyClass').value='6A4';renderSurveyStats();alert('Đã ghi nhận phiếu khảo sát. Cảm ơn em!')}
+  catch(err){alert('Không lưu được kết quả trong trình duyệt.')}
+ });
+}
+function renderSurveyStatsInto(targetId){
+ const host=$(targetId);if(!host)return;const all=loadSurvey();
+ if(!all.length){host.innerHTML='<p>Chưa có lượt khảo sát.</p>';return}
+ let out=`<div class="stats"><div class="stat"><b>${all.length}</b><small>Lượt khảo sát</small></div><div class="stat"><b>${new Set(all.map(x=>x.className)).size}</b><small>Lớp tham gia</small></div><div class="stat"><b>${new Set(all.map(x=>x.student)).size}</b><small>Người tham gia</small></div><div class="stat"><b>${all.reduce((n,x)=>n+Object.values(x.answers).flat().length,0)}</b><small>Lượt lựa chọn</small></div></div>`;
+ let group='';for(const q of surveyQuestions){
+  if(q.group!==group){group=q.group;out+=`<h4 style="color:var(--n);margin:18px 0 8px">${group}</h4>`}
+  const total=all.filter(x=>(x.answers[q.id]||[]).length).length;
+  out+=`<div class="survey-block"><b>${q.text}</b><div class="hint">${total} lượt trả lời câu này${q.multi?' · có thể chọn nhiều phương án':''}</div>`;
+  for(const op of q.opts){const count=all.filter(x=>(x.answers[q.id]||[]).includes(op)).length;const pct=total?Math.round(count/total*100):0;out+=`<div class="stat-row"><div class="stat-label"><span>${esc(op)}</span><b>${count} (${pct}%)</b></div><div class="stat-track"><div class="stat-fill" style="width:${pct}%"></div></div></div>`}
+  out+='</div>';
+ }
+ host.innerHTML=out;
+}
+function renderSurveyStats(){renderSurveyStatsInto('surveyStats');renderSurveyStatsInto('adminSurveyStats')}
+$('exportSurvey').addEventListener('click',()=>{
+ const all=loadSurvey();if(!all.length)return alert('Chưa có dữ liệu khảo sát để xuất.');
+ const headers=['Thời gian','Lớp','Mã/tên tài khoản',...surveyQuestions.map(q=>q.text),'Ý kiến khác'];
+ const rows=all.map(r=>[r.time,r.className,r.student,...surveyQuestions.map(q=>(r.answers[q.id]||[]).join('; ')),r.other||'']);
+ const csv=[headers,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Khao_sat_cam_xuc_lop_6A4.csv';a.click();URL.revokeObjectURL(url);
+});
+renderSurveyForm();renderSurveyStats();renderResources();renderPendingResources();
+
+</script></body></html>
