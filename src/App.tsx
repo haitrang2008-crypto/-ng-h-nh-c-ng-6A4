@@ -9,24 +9,38 @@ import { EmotionPage } from './components/EmotionPage';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ConflictPage, SafetyPage, SkillsPage } from './components/GuidePages';
 import { HomePage } from './components/HomePage';
+import { KudosPage } from './components/KudosPage';
 import { LibraryPage } from './components/LibraryPage';
 import { SharePage } from './components/SharePage';
 import { SituationsPage } from './components/SituationsPage';
 import { ADMIN_EMAIL } from './data/content';
 import {
   createActivityPostCloud,
+  createEmotionCheckinCloud,
+  createKudosCloud,
   createLibraryResourceCloud,
   createRecordCloud,
+  createStudentNoteCloud,
   createSurveyCloud,
   incrementGlobalVisitCount,
+  incrementSituationStatCloud,
+  incrementTreeCounterCloud,
   moderateActivityPostCloud,
+  moderateKudosCloud,
   moderateLibraryResourceCloud,
+  saveAnnouncementCloud,
   saveBannerCloud,
   subscribeActivityPosts,
+  subscribeAnnouncement,
   subscribeBanner,
+  subscribeEmotionCheckins,
+  subscribeKudos,
   subscribeLibraryResources,
   subscribeRecords,
+  subscribeSituationStats,
+  subscribeStudentNotes,
   subscribeSurveys,
+  subscribeTreeStats,
   subscribeVisits,
   updateRecordCloud,
 } from './services/firestoreDb';
@@ -52,12 +66,18 @@ import {
 } from './services/storage';
 import {
   ActivityPost,
+  ClassTreeStats,
   ConfirmModalState,
+  EmotionCheckin,
+  KudosItem,
   LibraryResource,
   PageId,
+  PinnedAnnouncement,
   RecordItem,
   Session,
   SheetConfig,
+  SituationStat,
+  StudentNote,
   SurveyResponse,
   ToastState,
 } from './types';
@@ -66,6 +86,7 @@ const NAV_ITEMS: Array<{ id: PageId; label: string }> = [
   { id: 'home', label: '🏠 Trang chủ' },
   { id: 'activities', label: '🎉 Hoạt động lớp 6A4' },
   { id: 'emotion', label: '💗 Góc cảm xúc' },
+  { id: 'kudos', label: '🌸 Góc lời khen' },
   { id: 'share', label: '💬 Em cần chia sẻ' },
   { id: 'ai', label: '🤖 Hỏi – đáp cùng AI' },
   { id: 'skills', label: '🧠 Kiểm soát cảm xúc' },
@@ -80,12 +101,25 @@ function AppContent() {
   const [session, setSession] = useState<Session | null>(() => loadSession());
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
-  const [visitCount, setVisitCount] = useState<number>(1);
+  const [visitCount, setVisitCount] = useState<number>(1200);
   const [bannerData, setBannerData] = useState<string>('');
+  const [announcement, setAnnouncement] = useState<PinnedAnnouncement | null>(
+    null
+  );
+  const [treeStats, setTreeStats] = useState<ClassTreeStats>({
+    checkins: 0,
+    skills: 0,
+  });
   const [records, setRecords] = useState<RecordItem[]>([]);
   const [posts, setPosts] = useState<ActivityPost[]>([]);
   const [resources, setResources] = useState<LibraryResource[]>([]);
   const [surveys, setSurveys] = useState<SurveyResponse[]>([]);
+  const [emotionCheckins, setEmotionCheckins] = useState<EmotionCheckin[]>([]);
+  const [kudos, setKudos] = useState<KudosItem[]>([]);
+  const [studentNotes, setStudentNotes] = useState<StudentNote[]>([]);
+  const [situationStats, setSituationStats] = useState<
+    Record<number, SituationStat>
+  >({});
 
   const recordsRef = useRef<RecordItem[]>([]);
   useEffect(() => {
@@ -134,7 +168,7 @@ function AppContent() {
         if (active) setVisitCount(count);
       })
       .catch(() => {
-        if (active) setVisitCount(1);
+        if (active) setVisitCount(1200);
       });
 
     const unsubVisits = subscribeVisits((count) => {
@@ -143,6 +177,12 @@ function AppContent() {
     const unsubBanner = subscribeBanner((nextBanner) => {
       if (active) setBannerData(nextBanner);
     }, handleSyncError);
+    const unsubAnnouncement = subscribeAnnouncement((nextAnnouncement) => {
+      if (active) setAnnouncement(nextAnnouncement);
+    }, handleSyncError);
+    const unsubTreeStats = subscribeTreeStats((nextTree) => {
+      if (active) setTreeStats(nextTree);
+    });
     const unsubPosts = subscribeActivityPosts((nextPosts) => {
       if (active) setPosts(nextPosts);
     }, handleSyncError);
@@ -155,17 +195,47 @@ function AppContent() {
     const unsubSurveys = subscribeSurveys((nextSurveys) => {
       if (active) setSurveys(nextSurveys);
     }, handleSyncError);
+    const unsubCheckins = subscribeEmotionCheckins((nextCheckins) => {
+      if (active) setEmotionCheckins(nextCheckins);
+    }, handleSyncError);
+    const unsubKudos = subscribeKudos((nextKudos) => {
+      if (active) setKudos(nextKudos);
+    }, handleSyncError);
+    const unsubSituationStats = subscribeSituationStats((nextStats) => {
+      if (active) setSituationStats(nextStats);
+    });
 
     return () => {
       active = false;
       unsubVisits();
       unsubBanner();
+      unsubAnnouncement();
+      unsubTreeStats();
       unsubPosts();
       unsubResources();
       unsubRecords();
       unsubSurveys();
+      unsubCheckins();
+      unsubKudos();
+      unsubSituationStats();
     };
   }, [notify]);
+
+  // Subscribe to private GVCN student notes ONLY when logged in as admin
+  useEffect(() => {
+    if (session?.role !== 'admin') {
+      setStudentNotes([]);
+      return;
+    }
+    let active = true;
+    const unsub = subscribeStudentNotes((notes) => {
+      if (active) setStudentNotes(notes);
+    });
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [session?.role]);
 
   useEffect(() => {
     const unsub = initGoogleAuth(
@@ -407,9 +477,7 @@ function AppContent() {
     try {
       const remoteRows = await fetchRecordsFromSheet(token, sheetConfig);
       const existingSignatures = new Set(
-        records.map(
-          (r) => `${r.id}|${r.time}|${r.student}|${r.title}`
-        )
+        records.map((r) => `${r.id}|${r.time}|${r.student}|${r.title}`)
       );
       const existingIds = new Set(records.map((r) => String(r.id)));
       let importedCount = 0;
@@ -475,8 +543,10 @@ function AppContent() {
         });
       } else {
         notify(
-          'success',
-          `Đã lưu nội dung lên hệ thống. Khi giáo viên kết nối Google Drive (${ADMIN_EMAIL}) ở Trang quản trị, nội dung sẽ được đồng bộ vào Google Sheets.`
+          savedRecord.urgent ? 'info' : 'success',
+          savedRecord.urgent
+            ? 'Đã gửi nội dung ưu tiên Khẩn cấp cho giáo viên chủ nhiệm xem sớm nhất.'
+            : `Đã lưu nội dung lên hệ thống. Khi giáo viên kết nối Google Drive (${ADMIN_EMAIL}) ở Trang quản trị, nội dung sẽ được đồng bộ vào Google Sheets.`
         );
       }
     } catch {
@@ -528,6 +598,135 @@ function AppContent() {
         notify('error', 'Không thể cập nhật trạng thái trên hệ thống.');
       }
     }
+  };
+
+  const handleSaveRecordTeacherNote = async (id: string, note: string) => {
+    if (!session || session.role !== 'admin') return;
+    try {
+      await updateRecordCloud(id, {
+        teacherNote: note,
+        teacherNoteTime: note ? new Date().toLocaleString('vi-VN') : '',
+      });
+      notify('success', 'Đã lưu ghi chú riêng của GVCN.');
+    } catch {
+      notify('error', 'Không thể lưu ghi chú của GVCN.');
+    }
+  };
+
+  const handleAddStudentNote = async (input: {
+    studentName: string;
+    note: string;
+  }) => {
+    if (!session || session.role !== 'admin') return;
+    try {
+      await createStudentNoteCloud({
+        studentKey: input.studentName.trim().toLowerCase(),
+        studentName: input.studentName.trim(),
+        note: input.note.trim(),
+        author: session.user || ADMIN_EMAIL,
+        time: new Date().toLocaleString('vi-VN'),
+      });
+      notify(
+        'success',
+        `Đã lưu ghi chú vào hồ sơ học sinh ${input.studentName}.`
+      );
+    } catch {
+      notify('error', 'Không thể lưu ghi chú vào hồ sơ học sinh.');
+    }
+  };
+
+  const handleSaveAnnouncement = async (payload: {
+    title: string;
+    content: string;
+    active: boolean;
+  }) => {
+    if (!session || session.role !== 'admin') return;
+    try {
+      await saveAnnouncementCloud({
+        ...payload,
+        updatedBy: session.user || ADMIN_EMAIL,
+      });
+      notify(
+        payload.active ? 'success' : 'info',
+        payload.active
+          ? 'Đã cập nhật và ghim thông báo lên đầu Trang chủ.'
+          : 'Đã ẩn thông báo ghim khỏi Trang chủ.'
+      );
+    } catch {
+      notify('error', 'Không thể lưu thông báo ghim lúc này.');
+    }
+  };
+
+  const handleCheckinMood = async (checkin: Omit<EmotionCheckin, 'id'>) => {
+    try {
+      await createEmotionCheckinCloud(checkin);
+      notify(
+        'success',
+        `Đã ghi nhận cảm xúc "${checkin.moodLabel}" và thêm 1 lá xanh cho Cây lớp 6A4!`
+      );
+    } catch {
+      notify('error', 'Không thể gửi check-in cảm xúc lúc này.');
+    }
+  };
+
+  const handleCompleteSkill = async (skillName: string) => {
+    try {
+      await incrementTreeCounterCloud('skills');
+      notify(
+        'success',
+        `Tuyệt vời! Hoàn thành "${skillName}" đã giúp Cây cảm xúc lớp 6A4 mọc thêm 1 lá xanh.`
+      );
+    } catch {
+      notify('error', 'Không thể ghi nhận lượt hoàn thành kỹ năng lúc này.');
+    }
+  };
+
+  const handleRecordSituationAttempt = async (
+    index: number,
+    isBest: boolean
+  ) => {
+    try {
+      await incrementSituationStatCloud(index, isBest);
+    } catch {
+      // Keep situation feedback uninterrupted if counter sync temporarily fails
+    }
+  };
+
+  const handleAddKudos = async (item: Omit<KudosItem, 'id'>) => {
+    await createKudosCloud(item);
+  };
+
+  const handleApproveKudos = async (id: string) => {
+    if (!session || session.role !== 'admin') return;
+    try {
+      await moderateKudosCloud(id, 'Đã duyệt', '');
+      notify(
+        'success',
+        'Đã duyệt lời khen lên Bảng lời khen và nở thêm 1 bông hoa cho Cây lớp 6A4!'
+      );
+    } catch {
+      notify('error', 'Không thể duyệt lời khen lúc này.');
+    }
+  };
+
+  const handleRejectKudos = (id: string) => {
+    if (!session || session.role !== 'admin') return;
+    setConfirmModal({
+      title: 'Không duyệt / Ẩn lời khen',
+      message: 'Nhập ghi chú ngắn cho học sinh (không bắt buộc):',
+      confirmLabel: 'Xác nhận',
+      withInput: true,
+      inputLabel: 'Ghi chú của giáo viên',
+      inputDefault: 'Vui lòng điều chỉnh lời nhắn tích cực và rõ ràng hơn nhé.',
+      onConfirm: async (reason) => {
+        try {
+          await moderateKudosCloud(id, 'Không duyệt', reason || '');
+          notify('info', 'Đã cập nhật trạng thái lời khen.');
+        } catch {
+          notify('error', 'Không thể cập nhật trạng thái lời khen.');
+        }
+      },
+    });
   };
 
   const handleLoginSuccess = (newSession: Session) => {
@@ -648,6 +847,11 @@ function AppContent() {
     }
   };
 
+  const approvedKudosCount = kudos.filter((k) => k.status === 'Đã duyệt').length;
+  const urgentPendingCount = records.filter(
+    (r) => r.urgent && r.status === 'Chưa xử lý'
+  ).length;
+
   return (
     <div className="min-h-screen bg-[#f2f8fd] text-[#17324d]">
       {/* Header */}
@@ -747,20 +951,32 @@ function AppContent() {
                   type="button"
                   aria-current={page === 'admin' ? 'page' : undefined}
                   onClick={() => setPage('admin')}
-                  className={`min-h-[46px] shrink-0 cursor-pointer whitespace-nowrap rounded-xl px-4 py-2.5 text-left text-[16px] font-semibold transition ${
+                  className={`flex min-h-[46px] shrink-0 cursor-pointer items-center justify-between gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-left text-[16px] font-semibold transition ${
                     page === 'admin'
                       ? 'bg-[#e7f4ff] text-[#075eb0]'
                       : 'bg-white text-[#35536d] hover:bg-[#e7f4ff] hover:text-[#075eb0]'
                   }`}
                 >
-                  ⚙️ Trang quản trị
+                  <span>⚙️ Trang quản trị</span>
+                  {urgentPendingCount > 0 && (
+                    <span className="rounded-lg bg-[#dc2626] px-2 py-0.5 text-[12px] font-bold text-white">
+                      🚨 {urgentPendingCount}
+                    </span>
+                  )}
                 </button>
               )}
             </nav>
           </aside>
 
           <main className="min-w-0">
-            {page === 'home' && <HomePage onNavigate={setPage} />}
+            {page === 'home' && (
+              <HomePage
+                announcement={announcement}
+                treeStats={treeStats}
+                approvedKudosCount={approvedKudosCount}
+                onNavigate={setPage}
+              />
+            )}
             {page === 'activities' && (
               <ActivitiesPage
                 session={session}
@@ -770,7 +986,22 @@ function AppContent() {
                 onNotify={notify}
               />
             )}
-            {page === 'emotion' && <EmotionPage onNotify={notify} />}
+            {page === 'emotion' && (
+              <EmotionPage
+                session={session}
+                onCheckinMood={handleCheckinMood}
+                onNotify={notify}
+              />
+            )}
+            {page === 'kudos' && (
+              <KudosPage
+                session={session}
+                kudos={kudos}
+                onAddKudos={handleAddKudos}
+                onRequireLogin={() => setAuthModalOpen(true)}
+                onNotify={notify}
+              />
+            )}
             {page === 'share' && (
               <SharePage
                 session={session}
@@ -790,10 +1021,23 @@ function AppContent() {
                 onNotify={notify}
               />
             )}
-            {page === 'skills' && <SkillsPage />}
-            {page === 'conflict' && <ConflictPage />}
-            {page === 'safety' && <SafetyPage />}
-            {page === 'situations' && <SituationsPage onNotify={notify} />}
+            {page === 'skills' && (
+              <SkillsPage onCompleteSkill={handleCompleteSkill} />
+            )}
+            {page === 'conflict' && (
+              <ConflictPage onCompleteSkill={handleCompleteSkill} />
+            )}
+            {page === 'safety' && (
+              <SafetyPage onCompleteSkill={handleCompleteSkill} />
+            )}
+            {page === 'situations' && (
+              <SituationsPage
+                situationStats={situationStats}
+                onRecordSituationAttempt={handleRecordSituationAttempt}
+                onCompleteSkill={handleCompleteSkill}
+                onNotify={notify}
+              />
+            )}
             {page === 'library' && (
               <LibraryPage
                 session={session}
@@ -811,6 +1055,10 @@ function AppContent() {
                 posts={posts}
                 resources={resources}
                 surveys={surveys}
+                announcement={announcement}
+                emotionCheckins={emotionCheckins}
+                kudos={kudos}
+                studentNotes={studentNotes}
                 googleEmail={googleEmail}
                 isGoogleConnected={isGoogleConnected}
                 isLoggingInGoogle={isLoggingInGoogle}
@@ -824,11 +1072,16 @@ function AppContent() {
                 onLoadFromSheet={handleLoadFromSheet}
                 onSaveBanner={handleSaveBanner}
                 onRemoveBanner={handleRemoveBanner}
+                onSaveAnnouncement={handleSaveAnnouncement}
                 onApprovePost={handleApprovePost}
                 onRejectPost={handleRejectPost}
                 onApproveResource={handleApproveResource}
                 onRejectResource={handleRejectResource}
+                onApproveKudos={handleApproveKudos}
+                onRejectKudos={handleRejectKudos}
                 onMarkRecordDone={handleMarkRecordDone}
+                onSaveRecordTeacherNote={handleSaveRecordTeacherNote}
+                onAddStudentNote={handleAddStudentNote}
                 onRefresh={() => {
                   notify(
                     'info',

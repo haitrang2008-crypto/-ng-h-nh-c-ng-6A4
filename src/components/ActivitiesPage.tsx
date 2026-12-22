@@ -1,5 +1,16 @@
-import React, { useState } from 'react';
-import { ActivityPost, Session } from '../types';
+import React, { useRef, useState } from 'react';
+import { ActivityPost, RichPostBlock, Session } from '../types';
+import {
+  blocksHaveContent,
+  compressRichBlocks,
+  extractPlainTextFromBlocks,
+  hasRichFeatures,
+  serializeRichPostPayload,
+} from '../utils/richPost';
+import { normalizeExternalVideoUrl } from '../utils/videoLink';
+import { MediaVideo } from './MediaVideo';
+import { RichPostContent } from './RichPostContent';
+import { RichPostEditor } from './RichPostEditor';
 
 interface ActivitiesPageProps {
   session: Session | null;
@@ -27,12 +38,14 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
 }) => {
   const [formOpen, setFormOpen] = useState(false);
   const [title, setTitle] = useState('');
-  const [body, setBody] = useState('');
+  const [richBlocks, setRichBlocks] = useState<RichPostBlock[]>([]);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [videoLink, setVideoLink] = useState('');
   const [confirmed, setConfirmed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [fileInputKey, setFileInputKey] = useState(0);
+  const videoLinkRef = useRef<HTMLInputElement>(null);
 
   const approvedPosts = posts.filter((p) => p.status === 'Đã duyệt');
   const myPosts =
@@ -52,11 +65,42 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
   const handleCancel = () => {
     setFormOpen(false);
     setTitle('');
-    setBody('');
+    setRichBlocks([]);
     setImageFile(null);
     setVideoFile(null);
+    setVideoLink('');
     setConfirmed(false);
     setFileInputKey((k) => k + 1);
+  };
+
+  const handlePasteVideoLink = async () => {
+    try {
+      if (navigator.clipboard?.readText) {
+        const text = (await navigator.clipboard.readText()).trim();
+        if (text) {
+          setVideoLink(text);
+          setImageFile(null);
+          setVideoFile(null);
+          setFileInputKey((k) => k + 1);
+          if (!normalizeExternalVideoUrl(text)) {
+            onNotify(
+              'info',
+              'Đã dán nội dung. Hãy chắc chắn đây là link video Google Drive, YouTube hoặc Facebook hợp lệ.'
+            );
+          } else {
+            onNotify('success', 'Đã dán link video thành công.');
+          }
+          return;
+        }
+      }
+    } catch {
+      // Clipboard read denied by browser; fall back to focusing input
+    }
+    videoLinkRef.current?.focus();
+    onNotify(
+      'info',
+      'Hãy nhấn giữ (trên điện thoại) hoặc Ctrl+V vào ô link để dán đường dẫn Google Drive / YouTube / Facebook.'
+    );
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -65,17 +109,50 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
       onNotify('error', 'Chỉ tài khoản học sinh mới gửi bài đăng.');
       return;
     }
-    if (imageFile && videoFile) {
+    const combinedBlocks: RichPostBlock[] = richBlocks;
+
+    if (!title.trim() || !blocksHaveContent(combinedBlocks)) {
+      onNotify('error', 'Em hãy nhập đầy đủ tiêu đề và nội dung bài đăng.');
+      return;
+    }
+
+    const useRichMode = hasRichFeatures(combinedBlocks);
+    const trimmedLink = videoLink.trim();
+    if ((imageFile && videoFile) || ((imageFile || videoFile) && trimmedLink)) {
       onNotify(
         'error',
-        'Trong bản thử nghiệm, mỗi bài chỉ tải một ảnh hoặc một video.'
+        'Mỗi bài đăng chỉ đính kèm 1 ảnh bìa, 1 video tải lên hoặc 1 link video.'
       );
       return;
     }
+
+    let normalizedLink = '';
+    if (trimmedLink) {
+      const validUrl = normalizeExternalVideoUrl(trimmedLink);
+      if (!validUrl) {
+        onNotify(
+          'error',
+          'Link video chưa đúng định dạng. Hãy dán link video Google Drive, YouTube hoặc Facebook.'
+        );
+        return;
+      }
+      normalizedLink = validUrl;
+    }
+
     const file = imageFile || videoFile;
-    const kind: '' | 'image' | 'video' = imageFile
+    if (useRichMode && file) {
+      onNotify(
+        'info',
+        'Bài viết đã có ảnh/định dạng bên trong nội dung. Nếu muốn thêm ảnh nữa, hãy dán (Ctrl+V) trực tiếp hoặc bấm "📷 Chèn ảnh" ở thanh công cụ phía trên (hoặc gỡ tệp ảnh/video đính kèm ở dưới).'
+      );
+      return;
+    }
+
+    const kind: '' | 'image' | 'video' | 'rich' = useRichMode
+      ? 'rich'
+      : imageFile
       ? 'image'
-      : videoFile
+      : videoFile || normalizedLink
       ? 'video'
       : '';
 
@@ -88,11 +165,11 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
         onNotify('error', 'Định dạng tệp chưa được hỗ trợ.');
         return;
       }
-      const maxBytes = kind === 'image' ? 800 * 1024 : 1024 * 1024;
+      const maxBytes = kind === 'image' ? 800 * 1024 : 2 * 1024 * 1024;
       if (file.size > maxBytes) {
         onNotify(
           'error',
-          kind === 'image' ? 'Ảnh vượt quá 800 KB.' : 'Video vượt quá 1 MB.'
+          kind === 'image' ? 'Ảnh vượt quá 800 KB.' : 'Video vượt quá 2 MB.'
         );
         return;
       }
@@ -100,10 +177,26 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
 
     setSubmitting(true);
     try {
-      const mediaData = file ? await readFileAsDataURL(file) : '';
+      const plainSummary = extractPlainTextFromBlocks(combinedBlocks) || title.trim();
+      let mediaData = '';
+
+      if (useRichMode) {
+        const compressedBlocks = await compressRichBlocks(combinedBlocks);
+        mediaData = serializeRichPostPayload(
+          compressedBlocks,
+          normalizedLink || undefined
+        );
+      } else {
+        mediaData = normalizedLink
+          ? normalizedLink
+          : file
+          ? await readFileAsDataURL(file)
+          : '';
+      }
+
       const newPost: Omit<ActivityPost, 'id'> = {
         title: title.trim(),
-        body: body.trim(),
+        body: plainSummary,
         author: session.user,
         owner: session.user,
         time: new Date().toLocaleString('vi-VN'),
@@ -118,10 +211,12 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
         'success',
         'Bài đăng đã được gửi lên hệ thống và đang chờ giáo viên duyệt. Bài chưa hiển thị công khai.'
       );
-    } catch {
+    } catch (err) {
       onNotify(
         'error',
-        'Không lưu được bài đăng lên hệ thống. Hãy thử tệp nhỏ hơn hoặc thử lại sau.'
+        err instanceof Error && err.message.includes('ảnh quá nặng')
+          ? err.message
+          : 'Không lưu được bài đăng lên hệ thống. Hãy thử giảm số lượng/dung lượng ảnh hoặc thử lại sau.'
       );
     } finally {
       setSubmitting(false);
@@ -139,9 +234,11 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
           đăng sẽ được giáo viên duyệt trước khi hiển thị công khai.
         </p>
         <div className="mb-5 rounded-xl border border-[#d4eafa] bg-[#eff8ff] p-4 text-[16px] leading-relaxed text-[#17324d]">
-          Bài viết và tệp tải lên ở trạng thái chờ duyệt sẽ chỉ hiển thị trong
-          tài khoản người gửi và khu vực quản trị. Không đăng thông tin riêng tư,
-          hình ảnh nhạy cảm hoặc hình ảnh bạn bè khi chưa được đồng ý.
+          Bài viết, ảnh và video gửi lên được lưu trữ trên cơ sở dữ liệu đám
+          mây dùng chung (Firebase Firestore) để giáo viên xem và duyệt. Ở trạng
+          thái chờ duyệt, bài chỉ hiển thị trong tài khoản người gửi và trang
+          quản trị. Không đăng thông tin riêng tư, hình ảnh nhạy cảm hoặc hình
+          ảnh bạn bè khi chưa được đồng ý.
         </div>
         <button
           type="button"
@@ -170,21 +267,14 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
               />
             </label>
 
-            <label className="block text-[16px] font-semibold text-[#17324d]">
-              Nội dung bài đăng
-              <textarea
-                value={body}
-                onChange={(e) => setBody(e.target.value)}
-                maxLength={2000}
-                required
-                rows={4}
-                placeholder="Chia sẻ nội dung hoạt động..."
-                className="mt-2 block w-full rounded-xl border border-[#c9d9e7] px-4 py-3 text-[16px] text-[#17324d]"
-              />
-            </label>
+            <RichPostEditor
+              blocks={richBlocks}
+              onChange={setRichBlocks}
+              onNotify={onNotify}
+            />
 
             <label className="block text-[16px] font-semibold text-[#17324d]">
-              Tải ảnh lên (JPG, PNG, WEBP – tối đa 800 KB)
+              Hoặc tải 1 ảnh bìa rời (JPG, PNG, WEBP – tối đa 800 KB)
               <input
                 key={`img-${fileInputKey}`}
                 type="file"
@@ -192,14 +282,17 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
                 onChange={(e) => {
                   const chosen = e.target.files?.[0] || null;
                   setImageFile(chosen);
-                  if (chosen) setVideoFile(null);
+                  if (chosen) {
+                    setVideoFile(null);
+                    setVideoLink('');
+                  }
                 }}
                 className="mt-2 block w-full rounded-xl border border-[#c9d9e7] px-4 py-3 text-[16px] text-[#17324d]"
               />
             </label>
 
             <label className="block text-[16px] font-semibold text-[#17324d]">
-              Tải video lên (MP4, WEBM – tối đa 1 MB)
+              Tải video từ máy (MP4, WEBM – tối đa 2 MB)
               <input
                 key={`vid-${fileInputKey}`}
                 type="file"
@@ -207,11 +300,59 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
                 onChange={(e) => {
                   const chosen = e.target.files?.[0] || null;
                   setVideoFile(chosen);
-                  if (chosen) setImageFile(null);
+                  if (chosen) {
+                    setImageFile(null);
+                    setVideoLink('');
+                  }
                 }}
                 className="mt-2 block w-full rounded-xl border border-[#c9d9e7] px-4 py-3 text-[16px] text-[#17324d]"
               />
             </label>
+
+            <div className="rounded-xl border border-[#d7e7f5] bg-[#f8fcff] p-4">
+              <label className="block text-[16px] font-semibold text-[#17324d]">
+                Hoặc dán link video Google Drive / YouTube / Facebook (không giới hạn dung lượng)
+                <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                  <input
+                    ref={videoLinkRef}
+                    type="url"
+                    value={videoLink}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setVideoLink(val);
+                      if (val.trim() && (imageFile || videoFile)) {
+                        setImageFile(null);
+                        setVideoFile(null);
+                        setFileInputKey((k) => k + 1);
+                      }
+                    }}
+                    placeholder="https://drive.google.com/... hoặc https://youtu.be/... hoặc https://fb.watch/..."
+                    className="block flex-1 rounded-xl border border-[#c9d9e7] bg-white px-4 py-3 text-[16px] text-[#17324d]"
+                  />
+                  <button
+                    type="button"
+                    onClick={handlePasteVideoLink}
+                    className="min-h-[46px] shrink-0 cursor-pointer rounded-xl border border-[#d7e7f5] bg-[#e8f3fc] px-4 py-2.5 text-[15px] font-semibold text-[#073b78] transition hover:bg-[#dcecfb]"
+                  >
+                    📋 Dán link Drive / YT / FB
+                  </button>
+                  {videoLink && (
+                    <button
+                      type="button"
+                      onClick={() => setVideoLink('')}
+                      className="min-h-[46px] shrink-0 cursor-pointer rounded-xl border border-[#f1c0c0] bg-[#fdeaea] px-3.5 py-2.5 text-[15px] font-semibold text-[#8a1f1f] hover:bg-[#fad8d8]"
+                    >
+                      Xóa link
+                    </button>
+                  )}
+                </div>
+              </label>
+              <p className="mt-2 mb-0 text-[14px] text-[#4f657a]">
+                Với Google Drive hoặc Facebook, hãy đặt chế độ chia sẻ công khai
+                (&ldquo;Bất kỳ ai có đường liên kết&rdquo; / &ldquo;Công
+                khai&rdquo;) để cả lớp xem được.
+              </p>
+            </div>
 
             <label className="flex cursor-pointer items-start gap-3 text-[16px] font-normal text-[#17324d]">
               <input
@@ -266,23 +407,32 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
                   <span aria-hidden="true">·</span>
                   <span>{post.time}</span>
                 </div>
-                <p className="m-0 whitespace-pre-wrap text-[17px] leading-relaxed text-[#17324d]">
-                  {post.body}
-                </p>
-                {post.mediaData && post.mediaKind === 'image' && (
-                  <img
-                    src={post.mediaData}
-                    alt={post.title}
-                    className="mx-auto mt-4 block max-h-[420px] max-w-full rounded-xl bg-[#eef4f8]"
+                {post.mediaKind === 'rich' && post.mediaData ? (
+                  <RichPostContent
+                    data={post.mediaData}
+                    fallbackBody={post.body}
+                    maxImageHeightClass="max-h-[460px]"
                   />
-                )}
-                {post.mediaData && post.mediaKind === 'video' && (
-                  <video
-                    controls
-                    preload="metadata"
-                    src={post.mediaData}
-                    className="mx-auto mt-4 block max-h-[420px] max-w-full rounded-xl bg-[#eef4f8]"
-                  />
+                ) : (
+                  <>
+                    <p className="m-0 whitespace-pre-wrap text-[17px] leading-relaxed text-[#17324d]">
+                      {post.body}
+                    </p>
+                    {post.mediaData && post.mediaKind === 'image' && (
+                      <img
+                        src={post.mediaData}
+                        alt={post.title}
+                        referrerPolicy="no-referrer"
+                        className="mx-auto mt-4 block max-h-[420px] max-w-full rounded-xl bg-[#eef4f8]"
+                      />
+                    )}
+                    {post.mediaData && post.mediaKind === 'video' && (
+                      <MediaVideo
+                        src={post.mediaData}
+                        className="mx-auto mt-4 block max-h-[420px] max-w-full rounded-xl bg-[#eef4f8]"
+                      />
+                    )}
+                  </>
                 )}
               </article>
             ))}
@@ -329,16 +479,34 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
                   <span>{post.time}</span>
                   {post.mediaKind === 'image' && <span>· 📷 Đính kèm ảnh</span>}
                   {post.mediaKind === 'video' && <span>· 🎬 Đính kèm video</span>}
+                  {post.mediaKind === 'rich' && <span>· 📝 Bài viết định dạng / ảnh</span>}
                 </div>
-                <p className="m-0 whitespace-pre-wrap text-[17px] leading-relaxed text-[#17324d]">
-                  {post.body}
-                </p>
-                {post.mediaData && post.mediaKind === 'image' && (
-                  <img
-                    src={post.mediaData}
-                    alt={post.title}
-                    className="mx-auto mt-3 block max-h-[260px] max-w-full rounded-xl bg-[#eef4f8]"
+                {post.mediaKind === 'rich' && post.mediaData ? (
+                  <RichPostContent
+                    data={post.mediaData}
+                    fallbackBody={post.body}
+                    maxImageHeightClass="max-h-[280px]"
                   />
+                ) : (
+                  <>
+                    <p className="m-0 whitespace-pre-wrap text-[17px] leading-relaxed text-[#17324d]">
+                      {post.body}
+                    </p>
+                    {post.mediaData && post.mediaKind === 'image' && (
+                      <img
+                        src={post.mediaData}
+                        alt={post.title}
+                        referrerPolicy="no-referrer"
+                        className="mx-auto mt-3 block max-h-[260px] max-w-full rounded-xl bg-[#eef4f8]"
+                      />
+                    )}
+                    {post.mediaData && post.mediaKind === 'video' && (
+                      <MediaVideo
+                        src={post.mediaData}
+                        className="mx-auto mt-3 block max-h-[260px] max-w-full rounded-xl bg-[#eef4f8]"
+                      />
+                    )}
+                  </>
                 )}
                 {post.status === 'Không duyệt' && post.reason && (
                   <p className="mt-3 mb-0 text-[16px] text-[#17324d]">

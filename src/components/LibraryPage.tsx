@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { surveyQuestions } from '../data/content';
 import { LibraryResource, Session, SurveyResponse } from '../types';
 import { exportSurveyCsv } from '../utils/csv';
+import { normalizeExternalVideoUrl } from '../utils/videoLink';
+import { MediaVideo } from './MediaVideo';
 import { SurveyStatsView } from './SurveyStatsView';
 
 interface LibraryPageProps {
@@ -31,6 +33,8 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
   const [resTitle, setResTitle] = useState('');
   const [resDesc, setResDesc] = useState('');
   const [resFile, setResFile] = useState<File | null>(null);
+  const [resVideoLink, setResVideoLink] = useState('');
+  const resVideoLinkRef = useRef<HTMLInputElement>(null);
 
   // Survey state
   const [surveyStudent, setSurveyStudent] = useState('');
@@ -52,7 +56,37 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
     setResTitle('');
     setResDesc('');
     setResFile(null);
+    setResVideoLink('');
     setFileInputKey((k) => k + 1);
+  };
+
+  const handlePasteVideoLink = async () => {
+    try {
+      if (navigator.clipboard?.readText) {
+        const text = (await navigator.clipboard.readText()).trim();
+        if (text) {
+          setResVideoLink(text);
+          setResFile(null);
+          setFileInputKey((k) => k + 1);
+          if (!normalizeExternalVideoUrl(text)) {
+            onNotify(
+              'info',
+              'Đã dán nội dung. Hãy chắc chắn đây là link video Google Drive, YouTube hoặc Facebook hợp lệ.'
+            );
+          } else {
+            onNotify('success', 'Đã dán link video thành công.');
+          }
+          return;
+        }
+      }
+    } catch {
+      // Clipboard read blocked; focus input instead
+    }
+    resVideoLinkRef.current?.focus();
+    onNotify(
+      'info',
+      'Hãy nhấn giữ (trên điện thoại) hoặc Ctrl+V vào ô link để dán đường dẫn Google Drive / YouTube / Facebook.'
+    );
   };
 
   const handleResourceSubmit = async (
@@ -65,34 +99,65 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
       onRequireLogin();
       return;
     }
-    if (!resFile) return;
+    if (!resTitle.trim()) {
+      onNotify('error', 'Em hãy nhập tiêu đề tài liệu trước khi gửi.');
+      return;
+    }
 
-    const valid =
-      kind === 'video'
-        ? /^video\/(mp4|webm)$/.test(resFile.type)
-        : /^image\/(jpeg|png|webp)$/.test(resFile.type);
-    if (!valid) {
+    const trimmedLink = kind === 'video' ? resVideoLink.trim() : '';
+    let normalizedLink = '';
+    if (trimmedLink) {
+      const validUrl = normalizeExternalVideoUrl(trimmedLink);
+      if (!validUrl) {
+        onNotify(
+          'error',
+          'Link video chưa đúng định dạng. Hãy dán link video Google Drive, YouTube hoặc Facebook.'
+        );
+        return;
+      }
+      normalizedLink = validUrl;
+    }
+
+    if (!normalizedLink && !resFile) {
       onNotify(
         'error',
         kind === 'video'
-          ? 'Chỉ chọn video MP4 hoặc WEBM.'
-          : 'Chỉ chọn ảnh JPG, PNG hoặc WEBP.'
+          ? 'Hãy chọn tệp video từ máy hoặc dán link Google Drive / YouTube / Facebook.'
+          : 'Hãy chọn ảnh infographic để tải lên.'
       );
       return;
     }
-    if (resFile.size > 1.5 * 1024 * 1024) {
-      onNotify('error', 'Tệp vượt quá 1,5 MB trong bản thử nghiệm.');
-      return;
+
+    if (resFile && !normalizedLink) {
+      const valid =
+        kind === 'video'
+          ? /^video\/(mp4|webm)$/.test(resFile.type)
+          : /^image\/(jpeg|png|webp)$/.test(resFile.type);
+      if (!valid) {
+        onNotify(
+          'error',
+          kind === 'video'
+            ? 'Chỉ chọn video MP4 hoặc WEBM.'
+            : 'Chỉ chọn ảnh JPG, PNG hoặc WEBP.'
+        );
+        return;
+      }
+      if (resFile.size > 2 * 1024 * 1024) {
+        onNotify('error', 'Tệp vượt quá 2 MB.');
+        return;
+      }
     }
 
     setSubmittingRes(true);
     try {
-      const data = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = reject;
-        reader.readAsDataURL(resFile);
-      });
+      const data = normalizedLink
+        ? normalizedLink
+        : await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result));
+            reader.onerror = reject;
+            reader.readAsDataURL(resFile as File);
+          });
       const item: Omit<LibraryResource, 'id'> = {
         kind,
         title: resTitle.trim(),
@@ -108,6 +173,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
       setResTitle('');
       setResDesc('');
       setResFile(null);
+      setResVideoLink('');
       setFileInputKey((k) => k + 1);
       onNotify(
         'success',
@@ -238,20 +304,72 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
 
             <label className="block text-[16px] font-semibold text-[#17324d]">
               {isVideo
-                ? 'Chọn video (MP4/WEBM)'
+                ? 'Chọn video từ máy (MP4/WEBM – tối đa 2 MB)'
                 : 'Chọn ảnh infographic (JPG/PNG/WEBP)'}
               <input
                 key={`${kind}-${fileInputKey}`}
                 type="file"
-                required
+                required={!isVideo}
                 accept={isVideo ? 'video/mp4,video/webm' : 'image/jpeg,image/png,image/webp'}
-                onChange={(e) => setResFile(e.target.files?.[0] || null)}
+                onChange={(e) => {
+                  const chosen = e.target.files?.[0] || null;
+                  setResFile(chosen);
+                  if (chosen) setResVideoLink('');
+                }}
                 className="mt-2 block w-full rounded-xl border border-[#c9d9e7] px-4 py-3 text-[16px] text-[#17324d]"
               />
             </label>
 
+            {isVideo && (
+              <div className="rounded-xl border border-[#d7e7f5] bg-[#f8fcff] p-4">
+                <label className="block text-[16px] font-semibold text-[#17324d]">
+                  Hoặc dán link video Google Drive / YouTube / Facebook (không giới hạn dung lượng)
+                  <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                    <input
+                      ref={resVideoLinkRef}
+                      type="url"
+                      value={resVideoLink}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setResVideoLink(val);
+                        if (val.trim() && resFile) {
+                          setResFile(null);
+                          setFileInputKey((k) => k + 1);
+                        }
+                      }}
+                      placeholder="https://drive.google.com/... hoặc https://youtu.be/... hoặc https://fb.watch/..."
+                      className="block flex-1 rounded-xl border border-[#c9d9e7] bg-white px-4 py-3 text-[16px] text-[#17324d]"
+                    />
+                    <button
+                      type="button"
+                      onClick={handlePasteVideoLink}
+                      className="min-h-[46px] shrink-0 cursor-pointer rounded-xl border border-[#d7e7f5] bg-[#e8f3fc] px-4 py-2.5 text-[15px] font-semibold text-[#073b78] transition hover:bg-[#dcecfb]"
+                    >
+                      📋 Dán link Drive / YT / FB
+                    </button>
+                    {resVideoLink && (
+                      <button
+                        type="button"
+                        onClick={() => setResVideoLink('')}
+                        className="min-h-[46px] shrink-0 cursor-pointer rounded-xl border border-[#f1c0c0] bg-[#fdeaea] px-3.5 py-2.5 text-[15px] font-semibold text-[#8a1f1f] hover:bg-[#fad8d8]"
+                      >
+                        Xóa link
+                      </button>
+                    )}
+                  </div>
+                </label>
+                <p className="mt-2 mb-0 text-[14px] text-[#4f657a]">
+                  Với Google Drive hoặc Facebook, hãy đặt chế độ chia sẻ công
+                  khai (&ldquo;Bất kỳ ai có đường liên kết&rdquo; / &ldquo;Công
+                  khai&rdquo;).
+                </p>
+              </div>
+            )}
+
             <div className="text-[15px] text-[#556b82]">
-              Bản thử nghiệm giới hạn tệp 1,5 MB.
+              {isVideo
+                ? 'Tệp tải trực tiếp tối đa 2 MB (lưu trên Firebase Firestore); link Google Drive, YouTube hoặc Facebook không giới hạn dung lượng.'
+                : 'Giới hạn ảnh tối đa 2 MB (lưu trên cơ sở dữ liệu đám mây dùng chung Firebase Firestore).'}
             </div>
 
             <div>
@@ -298,9 +416,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                   )}
                   {r.data &&
                     (r.kind === 'video' ? (
-                      <video
-                        controls
-                        preload="metadata"
+                      <MediaVideo
                         src={r.data}
                         className="mx-auto mt-3 block max-h-[360px] max-w-full rounded-xl bg-[#eef4f8]"
                       />

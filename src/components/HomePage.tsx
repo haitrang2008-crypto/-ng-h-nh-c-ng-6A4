@@ -1,7 +1,11 @@
 import React from 'react';
-import { PageId } from '../types';
+import { ClassTreeStats, PageId, PinnedAnnouncement } from '../types';
+import { ClassEmotionTree } from './ClassEmotionTree';
 
 interface HomePageProps {
+  announcement: PinnedAnnouncement | null;
+  treeStats: ClassTreeStats;
+  approvedKudosCount: number;
   onNavigate: (page: PageId) => void;
 }
 
@@ -9,7 +13,7 @@ const HOME_TILES: Array<{ page: PageId; title: string; desc: string }> = [
   {
     page: 'emotion',
     title: '💗 Góc cảm xúc',
-    desc: 'Nhận diện, gọi tên và hiểu cảm xúc.',
+    desc: 'Check-in cảm xúc hằng ngày và tự nhận biết.',
   },
   {
     page: 'share',
@@ -22,14 +26,14 @@ const HOME_TILES: Array<{ page: PageId; title: string; desc: string }> = [
     desc: 'Nhận gợi ý ban đầu cho băn khoăn thường gặp.',
   },
   {
+    page: 'kudos',
+    title: '🌸 Góc lời khen bạn bè',
+    desc: 'Gửi lời khen, cảm ơn tích cực đến bạn cùng lớp.',
+  },
+  {
     page: 'skills',
     title: '🧘 Kiểm soát cảm xúc',
     desc: 'Học cách bình tĩnh và điều chỉnh cảm xúc.',
-  },
-  {
-    page: 'conflict',
-    title: '🤝 Giải quyết mâu thuẫn',
-    desc: 'Lắng nghe, trao đổi và tìm cách hòa giải.',
   },
   {
     page: 'safety',
@@ -38,9 +42,39 @@ const HOME_TILES: Array<{ page: PageId; title: string; desc: string }> = [
   },
 ];
 
-export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
+export const HomePage: React.FC<HomePageProps> = ({
+  announcement,
+  treeStats,
+  approvedKudosCount,
+  onNavigate,
+}) => {
+  const showAnnouncement =
+    Boolean(announcement?.active) &&
+    Boolean(announcement?.content.trim() || announcement?.title.trim());
+
   return (
     <div className="space-y-5">
+      {showAnnouncement && announcement && (
+        <section
+          aria-label="Thông báo ghim của giáo viên chủ nhiệm"
+          className="rounded-2xl border-2 border-[#7cc0f8] bg-gradient-to-r from-[#eef7ff] to-[#f8fcff] p-5 shadow-sm"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="m-0 text-xl font-bold text-[#073b78]">
+              📌 {announcement.title || 'Thông báo từ Giáo viên chủ nhiệm'}
+            </h3>
+            {announcement.time && (
+              <span className="text-[14px] font-medium text-[#4f657a]">
+                Cập nhật: {announcement.time}
+              </span>
+            )}
+          </div>
+          <p className="mt-2.5 mb-0 whitespace-pre-wrap text-[17px] leading-relaxed text-[#17324d]">
+            {announcement.content}
+          </p>
+        </section>
+      )}
+
       <div className="rounded-2xl border border-[#d7e7f5] bg-white p-6 shadow-sm">
         <h3 className="m-0 mb-5 text-2xl font-bold text-[#073b78]">
           Chào mừng em đến với Góc đồng hành 6A4
@@ -63,6 +97,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
           ))}
         </div>
       </div>
+
+      <ClassEmotionTree
+        treeStats={treeStats}
+        approvedKudosCount={approvedKudosCount}
+        onNavigate={onNavigate}
+      />
 
       <div className="rounded-2xl border border-[#f4dfad] bg-[#fff8e8] p-5 text-[16px] leading-relaxed text-[#17324d]">
         <b>Cần giúp đỡ ngay?</b> Nếu em bị đe dọa, bị đánh hoặc cảm thấy không

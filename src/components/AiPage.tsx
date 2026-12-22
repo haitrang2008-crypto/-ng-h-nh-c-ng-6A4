@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { getSimulatedAiReply } from '../data/content';
 import { RecordItem, Session } from '../types';
+import { detectUrgentAlert } from '../utils/urgent';
 
 interface ChatMessage {
   who: string;
@@ -32,12 +33,15 @@ export const AiPage: React.FC<AiPageProps> = ({
   ]);
   const [question, setQuestion] = useState('');
   const [lastQuestion, setLastQuestion] = useState('');
+  const [urgentReminder, setUrgentReminder] = useState(false);
 
   const handleAskAi = (e: React.FormEvent) => {
     e.preventDefault();
     const q = question.trim();
     if (!q) return;
     setLastQuestion(q);
+    const urgentCheck = detectUrgentAlert(q);
+    setUrgentReminder(urgentCheck.isUrgent);
     const aiText = getSimulatedAiReply(q);
     setMessages((prev) => [
       ...prev,
@@ -58,6 +62,8 @@ export const AiPage: React.FC<AiPageProps> = ({
       onRequireLogin();
       return;
     }
+    const urgentCheck = detectUrgentAlert(q);
+    setUrgentReminder(urgentCheck.isUrgent);
     onSendToTeacher({
       cls: '6A4',
       student: session.user,
@@ -65,6 +71,8 @@ export const AiPage: React.FC<AiPageProps> = ({
       type: 'Hỏi đáp',
       title: 'Câu hỏi gửi giáo viên',
       content: q,
+      urgent: urgentCheck.isUrgent,
+      urgentKeywords: urgentCheck.matchedKeywords,
     });
     if (question.trim()) {
       setLastQuestion(question.trim());
@@ -85,6 +93,18 @@ export const AiPage: React.FC<AiPageProps> = ({
           ? 'Khi bấm "Gửi câu hỏi cho giáo viên", câu hỏi sẽ được lưu vào Google Sheets trên Google Drive của giáo viên.'
           : 'Khi bấm "Gửi câu hỏi cho giáo viên", câu hỏi sẽ được lưu lại để đồng bộ vào Google Sheets trên Google Drive của giáo viên.'}
       </div>
+
+      {urgentReminder && (
+        <div
+          role="alert"
+          className="mb-4 rounded-xl border-2 border-[#ef4444] bg-[#fef2f2] p-4 text-[16px] leading-relaxed text-[#7f1d1d]"
+        >
+          <b>🚨 Cảnh báo hỗ trợ khẩn cấp:</b> Nếu em đang bị bắt nạt, đe dọa,
+          bị đánh hoặc cảm thấy muốn bỏ học/tự làm hại, hãy bấm{' '}
+          <b>"Gửi câu hỏi cho giáo viên"</b> ngay và gặp trực tiếp giáo viên
+          chủ nhiệm, cha mẹ hoặc người lớn đáng tin cậy nhé!
+        </div>
+      )}
 
       <div className="mb-5 space-y-3">
         {messages.map((m, idx) => (

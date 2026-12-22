@@ -32,6 +32,25 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
+    function isValidAnnouncement(data) {
+      return data.keys().hasAll(['title', 'content', 'active', 'time', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'content', 'active', 'time', 'updatedBy', 'updatedAt'])
+        && data.title is string && data.title.size() <= 120
+        && data.content is string && data.content.size() <= 1000
+        && data.active is bool
+        && data.time is string && data.time.size() <= 60
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 120
+        && data.updatedAt == request.time;
+    }
+
+    function isValidTreeStats(data) {
+      return data.keys().hasAll(['checkins', 'skills', 'updatedAt'])
+        && data.keys().hasOnly(['checkins', 'skills', 'updatedAt'])
+        && data.checkins is int && data.checkins >= 0
+        && data.skills is int && data.skills >= 0
+        && data.updatedAt == request.time;
+    }
+
     function isValidStudentAccount(data) {
       return data.keys().hasAll(['name', 'username', 'usernameLower', 'passwordHash', 'createdAt'])
         && data.keys().hasOnly(['name', 'username', 'usernameLower', 'passwordHash', 'createdAt'])
@@ -51,7 +70,7 @@ service cloud.firestore {
         && data.author is string && data.author.size() >= 1 && data.author.size() <= 60
         && data.owner is string && data.owner.size() >= 1 && data.owner.size() <= 60
         && data.time is string && data.time.size() >= 1 && data.time.size() <= 60
-        && data.mediaKind is string && data.mediaKind in ['', 'image', 'video']
+        && data.mediaKind is string && data.mediaKind in ['', 'image', 'video', 'rich']
         && data.mediaData is string && data.mediaData.size() <= 900000
         && (!('mediaChunkId' in data) || (data.mediaChunkId is string && data.mediaChunkId.size() <= 120))
         && (!('mediaChunkCount' in data) || (data.mediaChunkCount is int && data.mediaChunkCount >= 0 && data.mediaChunkCount <= 10))
@@ -89,7 +108,7 @@ service cloud.firestore {
 
     function isValidRecord(data) {
       return data.keys().hasAll(['id', 'time', 'cls', 'student', 'owner', 'type', 'title', 'content', 'status', 'sheetSynced', 'createdAt'])
-        && data.keys().hasOnly(['id', 'time', 'cls', 'student', 'owner', 'type', 'title', 'content', 'status', 'sheetSynced', 'createdAt'])
+        && data.keys().hasOnly(['id', 'time', 'cls', 'student', 'owner', 'type', 'title', 'content', 'status', 'sheetSynced', 'urgent', 'urgentKeywords', 'teacherNote', 'teacherNoteTime', 'createdAt'])
         && data.id is string && data.id.size() >= 1 && data.id.size() <= 80
         && data.time is string && data.time.size() >= 1 && data.time.size() <= 60
         && data.cls is string && data.cls.size() >= 1 && data.cls.size() <= 20
@@ -100,6 +119,48 @@ service cloud.firestore {
         && data.content is string && data.content.size() >= 1 && data.content.size() <= 3000
         && data.status is string && data.status in ['Chưa xử lý', 'Đã phản hồi']
         && data.sheetSynced is bool
+        && (!('urgent' in data) || data.urgent is bool)
+        && (!('urgentKeywords' in data) || (data.urgentKeywords is list && data.urgentKeywords.size() <= 10 && (data.urgentKeywords.size() == 0 || (data.urgentKeywords[0] is string && data.urgentKeywords[0].size() <= 40))))
+        && (!('teacherNote' in data) || (data.teacherNote is string && data.teacherNote.size() <= 2000))
+        && (!('teacherNoteTime' in data) || (data.teacherNoteTime is string && data.teacherNoteTime.size() <= 60))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidStudentNote(data) {
+      return data.keys().hasAll(['id', 'studentKey', 'studentName', 'note', 'author', 'time', 'createdAt'])
+        && data.keys().hasOnly(['id', 'studentKey', 'studentName', 'note', 'author', 'time', 'createdAt'])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 80
+        && data.studentKey is string && data.studentKey.size() >= 1 && data.studentKey.size() <= 120
+        && data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 120
+        && data.note is string && data.note.size() >= 1 && data.note.size() <= 2000
+        && data.author is string && data.author.size() >= 1 && data.author.size() <= 120
+        && data.time is string && data.time.size() >= 1 && data.time.size() <= 60
+        && data.createdAt == request.time;
+    }
+
+    function isValidEmotionCheckin(data) {
+      return data.keys().hasAll(['id', 'mood', 'moodLabel', 'student', 'note', 'time', 'createdAt'])
+        && data.keys().hasOnly(['id', 'mood', 'moodLabel', 'student', 'note', 'time', 'createdAt'])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 80
+        && data.mood is string && data.mood in ['happy', 'calm', 'anxiety', 'sad', 'anger', 'shame', 'lonely']
+        && data.moodLabel is string && data.moodLabel.size() >= 1 && data.moodLabel.size() <= 60
+        && data.student is string && data.student.size() >= 1 && data.student.size() <= 120
+        && data.note is string && data.note.size() <= 300
+        && data.time is string && data.time.size() >= 1 && data.time.size() <= 60
+        && data.createdAt == request.time;
+    }
+
+    function isValidKudos(data) {
+      return data.keys().hasAll(['id', 'toName', 'fromName', 'owner', 'message', 'time', 'status', 'reason', 'createdAt'])
+        && data.keys().hasOnly(['id', 'toName', 'fromName', 'owner', 'message', 'time', 'status', 'reason', 'createdAt'])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 80
+        && data.toName is string && data.toName.size() >= 1 && data.toName.size() <= 80
+        && data.fromName is string && data.fromName.size() >= 1 && data.fromName.size() <= 80
+        && data.owner is string && data.owner.size() >= 1 && data.owner.size() <= 120
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 600
+        && data.time is string && data.time.size() >= 1 && data.time.size() <= 60
+        && data.status is string && data.status in ['Chờ duyệt', 'Đã duyệt', 'Không duyệt']
+        && data.reason is string && data.reason.size() <= 500
         && data.createdAt is timestamp;
     }
 
@@ -113,6 +174,19 @@ service cloud.firestore {
         && data.answers is map && data.answers.size() <= 25
         && data.other is string && data.other.size() <= 1000
         && data.createdAt == request.time;
+    }
+
+    function isValidSituationStatId(id) {
+      return id is string && id.matches('^sit_([0-9]|1[0-9])$');
+    }
+
+    function isValidSituationStat(data) {
+      return data.keys().hasAll(['index', 'count', 'bestCount', 'updatedAt'])
+        && data.keys().hasOnly(['index', 'count', 'bestCount', 'updatedAt'])
+        && data.index is int && data.index >= 0 && data.index <= 19
+        && data.count is int && data.count >= 1
+        && data.bestCount is int && data.bestCount >= 0 && data.bestCount <= data.count
+        && data.updatedAt == request.time;
     }
 
     match /test/connection {
@@ -132,6 +206,23 @@ service cloud.firestore {
         && incoming().count == existing().count + 1;
     }
 
+    match /settings/announcement {
+      allow get: if true;
+      allow create, update: if isValidAnnouncement(incoming());
+    }
+
+    match /settings/tree {
+      allow get: if true;
+      allow create: if isValidTreeStats(incoming())
+        && incoming().checkins <= 1
+        && incoming().skills <= 1;
+      allow update: if isValidTreeStats(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['checkins', 'skills', 'updatedAt'])
+        && incoming().checkins >= existing().checkins
+        && incoming().skills >= existing().skills
+        && (incoming().checkins + incoming().skills) <= (existing().checkins + existing().skills + 1);
+    }
+
     match /student_accounts/{accountId} {
       allow get: if isValidId(accountId);
       allow list: if false;
@@ -140,7 +231,7 @@ service cloud.firestore {
 
     match /activity_posts/{postId} {
       allow get: if isValidId(postId);
-      allow list: if existing().status in ['Chờ duyệt', 'Đã duyệt', 'Không duyệt'];
+      allow list: if request.query.limit is int && request.query.limit > 0 && request.query.limit <= 200;
       allow create: if isValidId(postId)
         && isValidActivityPost(incoming())
         && incoming().createdAt == request.time
@@ -154,7 +245,7 @@ service cloud.firestore {
 
     match /library_resources/{resourceId} {
       allow get: if isValidId(resourceId);
-      allow list: if existing().status in ['Chờ duyệt', 'Đã duyệt', 'Không duyệt'];
+      allow list: if request.query.limit is int && request.query.limit > 0 && request.query.limit <= 200;
       allow create: if isValidId(resourceId)
         && isValidLibraryResource(incoming())
         && incoming().createdAt == request.time
@@ -168,13 +259,13 @@ service cloud.firestore {
 
     match /media_chunks/{chunkId} {
       allow get: if isValidId(chunkId);
-      allow list: if existing().index >= 0;
+      allow list: if request.query.limit is int && request.query.limit > 0 && request.query.limit <= 50;
       allow create: if isValidId(chunkId) && isValidMediaChunk(incoming());
     }
 
     match /records/{recordId} {
       allow get: if isValidId(recordId);
-      allow list: if existing().cls is string;
+      allow list: if request.query.limit is int && request.query.limit > 0 && request.query.limit <= 200;
       allow create: if isValidId(recordId)
         && isValidRecord(incoming())
         && incoming().createdAt == request.time;
@@ -182,13 +273,56 @@ service cloud.firestore {
         && isValidRecord(incoming())
         && incoming().createdAt == existing().createdAt
         && incoming().owner == existing().owner
-        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'sheetSynced']);
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'sheetSynced', 'teacherNote', 'teacherNoteTime']);
+    }
+
+    match /student_notes/{noteId} {
+      allow get: if isValidId(noteId);
+      allow list: if request.query.limit is int && request.query.limit > 0 && request.query.limit <= 200;
+      allow create: if isValidId(noteId) && isValidStudentNote(incoming());
+    }
+
+    match /emotion_checkins/{checkinId} {
+      allow get: if isValidId(checkinId);
+      allow list: if request.query.limit is int && request.query.limit > 0 && request.query.limit <= 250;
+      allow create: if isValidId(checkinId) && isValidEmotionCheckin(incoming());
+    }
+
+    match /kudos/{kudosId} {
+      allow get: if isValidId(kudosId);
+      allow list: if request.query.limit is int && request.query.limit > 0 && request.query.limit <= 200;
+      allow create: if isValidId(kudosId)
+        && isValidKudos(incoming())
+        && incoming().createdAt == request.time
+        && incoming().status in ['Chờ duyệt', 'Đã duyệt'];
+      allow update: if isValidId(kudosId)
+        && isValidKudos(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().owner == existing().owner
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reason']);
     }
 
     match /surveys/{surveyId} {
       allow get: if isValidId(surveyId);
-      allow list: if existing().className is string;
+      allow list: if request.query.limit is int && request.query.limit > 0 && request.query.limit <= 250;
       allow create: if isValidId(surveyId) && isValidSurvey(incoming());
+    }
+
+    match /situation_stats/{sitId} {
+      allow get: if isValidSituationStatId(sitId);
+      allow list: if request.query.limit is int && request.query.limit > 0 && request.query.limit <= 30;
+      allow create: if isValidSituationStatId(sitId)
+        && isValidSituationStat(incoming())
+        && incoming().count == 1
+        && incoming().bestCount >= 0
+        && incoming().bestCount <= 1;
+      allow update: if isValidSituationStatId(sitId)
+        && isValidSituationStat(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['index', 'count', 'bestCount', 'updatedAt'])
+        && incoming().index == existing().index
+        && incoming().count == existing().count + 1
+        && incoming().bestCount >= existing().bestCount
+        && incoming().bestCount <= existing().bestCount + 1;
     }
   }
 }

@@ -40,6 +40,31 @@
       },
       "required": ["count", "updatedAt"]
     },
+    "PinnedAnnouncement": {
+      "title": "PinnedAnnouncement",
+      "description": "Quick notice pinned by the homeroom teacher at the top of the home page.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 120 },
+        "content": { "type": "string", "maxLength": 1000 },
+        "active": { "type": "boolean" },
+        "time": { "type": "string", "maxLength": 60 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content", "active", "time", "updatedBy", "updatedAt"]
+    },
+    "ClassTreeStats": {
+      "title": "ClassTreeStats",
+      "description": "Shared counters for Class 6A4 Emotion Tree growth.",
+      "type": "object",
+      "properties": {
+        "checkins": { "type": "integer" },
+        "skills": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["checkins", "skills", "updatedAt"]
+    },
     "StudentAccount": {
       "title": "StudentAccount",
       "description": "Registered student account for class 6A4.",
@@ -83,7 +108,7 @@
         "author": { "type": "string", "minLength": 1, "maxLength": 60 },
         "owner": { "type": "string", "minLength": 1, "maxLength": 60 },
         "time": { "type": "string", "minLength": 1, "maxLength": 60 },
-        "mediaKind": { "type": "string", "enum": ["", "image", "video"] },
+        "mediaKind": { "type": "string", "enum": ["", "image", "video", "rich"] },
         "mediaData": { "type": "string", "maxLength": 900000 },
         "mediaChunkId": { "type": "string", "maxLength": 120 },
         "mediaChunkCount": { "type": "integer" },
@@ -128,7 +153,7 @@
     },
     "StudentRecord": {
       "title": "StudentRecord",
-      "description": "Student private share or question sent to the teacher.",
+      "description": "Student private share or question sent to the teacher, with urgent flagging and private teacher support note.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 80 },
@@ -141,9 +166,60 @@
         "content": { "type": "string", "minLength": 1, "maxLength": 3000 },
         "status": { "type": "string", "enum": ["Chưa xử lý", "Đã phản hồi"] },
         "sheetSynced": { "type": "boolean" },
+        "urgent": { "type": "boolean" },
+        "urgentKeywords": { "type": "array" },
+        "teacherNote": { "type": "string", "maxLength": 2000 },
+        "teacherNoteTime": { "type": "string", "maxLength": 60 },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "time", "cls", "student", "owner", "type", "title", "content", "status", "sheetSynced", "createdAt"]
+    },
+    "StudentNote": {
+      "title": "StudentNote",
+      "description": "Private homeroom teacher support history note on a student profile.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80 },
+        "studentKey": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "note": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "author": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "time": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentKey", "studentName", "note", "author", "time", "createdAt"]
+    },
+    "EmotionCheckin": {
+      "title": "EmotionCheckin",
+      "description": "Student emotion check-in entry for class statistics and the emotion tree.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80 },
+        "mood": { "type": "string", "enum": ["happy", "calm", "anxiety", "sad", "anger", "shame", "lonely"] },
+        "moodLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "student": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "note": { "type": "string", "maxLength": 300 },
+        "time": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "mood", "moodLabel", "student", "note", "time", "createdAt"]
+    },
+    "KudosItem": {
+      "title": "KudosItem",
+      "description": "Peer praise and thank-you note moderated by the teacher.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80 },
+        "toName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "fromName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "owner": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "time": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "status": { "type": "string", "enum": ["Chờ duyệt", "Đã duyệt", "Không duyệt"] },
+        "reason": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "toName", "fromName", "owner", "message", "time", "status", "reason", "createdAt"]
     },
     "SurveyResponse": {
       "title": "SurveyResponse",
@@ -159,6 +235,18 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "student", "className", "time", "answers", "other", "createdAt"]
+    },
+    "SituationStat": {
+      "title": "SituationStat",
+      "description": "Shared aggregate completion counters for each of the 20 real-life situations.",
+      "type": "object",
+      "properties": {
+        "index": { "type": "integer" },
+        "count": { "type": "integer" },
+        "bestCount": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["index", "count", "bestCount", "updatedAt"]
     }
   },
   "firestore": {
@@ -169,6 +257,14 @@
     "/settings/visits": {
       "schema": { "$ref": "#/entities/VisitCounter" },
       "description": "Stores the global website visit counter."
+    },
+    "/settings/announcement": {
+      "schema": { "$ref": "#/entities/PinnedAnnouncement" },
+      "description": "Stores the teacher's pinned home page notice."
+    },
+    "/settings/tree": {
+      "schema": { "$ref": "#/entities/ClassTreeStats" },
+      "description": "Stores shared counters for Class 6A4 Emotion Tree."
     },
     "/student_accounts/{accountId}": {
       "schema": { "$ref": "#/entities/StudentAccount" },
@@ -190,9 +286,25 @@
       "schema": { "$ref": "#/entities/StudentRecord" },
       "description": "Stores student shares and teacher questions."
     },
+    "/student_notes/{noteId}": {
+      "schema": { "$ref": "#/entities/StudentNote" },
+      "description": "Stores private homeroom teacher notes per student."
+    },
+    "/emotion_checkins/{checkinId}": {
+      "schema": { "$ref": "#/entities/EmotionCheckin" },
+      "description": "Stores student emotion check-ins for admin chart statistics."
+    },
+    "/kudos/{kudosId}": {
+      "schema": { "$ref": "#/entities/KudosItem" },
+      "description": "Stores student peer praise notes and teacher approval status."
+    },
     "/surveys/{surveyId}": {
       "schema": { "$ref": "#/entities/SurveyResponse" },
       "description": "Stores submitted student surveys for class statistics."
+    },
+    "/situation_stats/{sitId}": {
+      "schema": { "$ref": "#/entities/SituationStat" },
+      "description": "Stores shared attempt counts per situation (sit_0..sit_19) for the bar chart."
     }
   }
 }

@@ -22,18 +22,24 @@ export function exportRecordsCsv(records: RecordItem[]): void {
     'Lớp',
     'Người gửi',
     'Loại',
+    'Mức độ',
+    'Từ khóa cảnh báo',
     'Tiêu đề',
     'Nội dung',
     'Trạng thái',
+    'Ghi chú của GVCN',
   ];
   const rows = records.map((x) => [
     x.time,
     x.cls,
     x.student,
     x.type,
+    x.urgent ? 'Khẩn cấp' : 'Bình thường',
+    (x.urgentKeywords || []).join('; '),
     x.title,
     x.content,
     x.status,
+    x.teacherNote || '',
   ]);
   downloadCsv('Du_lieu_chia_se_lop_6A4.csv', headers, rows);
 }

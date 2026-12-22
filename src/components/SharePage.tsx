@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { RecordItem, Session } from '../types';
+import { detectUrgentAlert } from '../utils/urgent';
 
 interface SharePageProps {
   session: Session | null;
@@ -24,6 +25,7 @@ export const SharePage: React.FC<SharePageProps> = ({
   const [content, setContent] = useState('');
   const [anon, setAnon] = useState(false);
   const [consent, setConsent] = useState(false);
+  const [urgentReminder, setUrgentReminder] = useState(false);
 
   useEffect(() => {
     if (session?.user) {
@@ -42,6 +44,12 @@ export const SharePage: React.FC<SharePageProps> = ({
       onRequireLogin();
       return;
     }
+    if (!title.trim() || !content.trim()) {
+      onNotify('error', 'Em hãy nhập đầy đủ tiêu đề và nội dung chia sẻ.');
+      return;
+    }
+    const urgentCheck = detectUrgentAlert(`${title.trim()} ${content.trim()}`);
+    setUrgentReminder(urgentCheck.isUrgent);
     onSubmitRecord({
       cls,
       student: anon ? 'Ẩn danh' : student.trim() || session.user,
@@ -49,6 +57,8 @@ export const SharePage: React.FC<SharePageProps> = ({
       type: 'Chia sẻ',
       title: title.trim(),
       content: content.trim(),
+      urgent: urgentCheck.isUrgent,
+      urgentKeywords: urgentCheck.matchedKeywords,
     });
     setTitle('');
     setContent('');
@@ -77,6 +87,18 @@ export const SharePage: React.FC<SharePageProps> = ({
             ? 'Khi gửi, chia sẻ của em sẽ được lưu và đồng bộ vào Google Sheets của giáo viên.'
             : 'Nội dung được lưu an toàn và sẵn sàng đồng bộ lên Google Sheets khi giáo viên kết nối Google Drive.'}
         </div>
+
+        {urgentReminder && (
+          <div
+            role="alert"
+            className="mb-5 rounded-xl border-2 border-[#ef4444] bg-[#fef2f2] p-4 text-[16px] leading-relaxed text-[#7f1d1d]"
+          >
+            <b>⚠️ Lưu ý an toàn ưu tiên:</b> Chia sẻ của em đã được đánh dấu{' '}
+            <b>Khẩn cấp</b> để giáo viên chủ nhiệm xem sớm nhất. Nếu em đang bị
+            đe dọa, bị đánh hoặc không an toàn ngay lúc này, hãy tìm gặp ngay
+            thầy cô, cha mẹ hoặc người lớn đáng tin cậy gần em nhất nhé!
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="grid gap-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

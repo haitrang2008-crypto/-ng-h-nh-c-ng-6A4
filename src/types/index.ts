@@ -9,6 +9,7 @@ export type PageId =
   | 'safety'
   | 'situations'
   | 'library'
+  | 'kudos'
   | 'admin';
 
 export type UserRole = 'student' | 'admin';
@@ -35,6 +36,85 @@ export interface RecordItem {
   content: string;
   status: 'Chưa xử lý' | 'Đã phản hồi';
   sheetSynced?: boolean;
+  urgent?: boolean;
+  urgentKeywords?: string[];
+  teacherNote?: string;
+  teacherNoteTime?: string;
+}
+
+export interface StudentNote {
+  id: string;
+  studentKey: string;
+  studentName: string;
+  note: string;
+  author: string;
+  time: string;
+}
+
+export type CheckinMoodKey =
+  | 'happy'
+  | 'calm'
+  | 'anxiety'
+  | 'sad'
+  | 'anger'
+  | 'shame'
+  | 'lonely';
+
+export interface EmotionCheckin {
+  id: string;
+  mood: CheckinMoodKey;
+  moodLabel: string;
+  student: string;
+  note: string;
+  time: string;
+}
+
+export interface KudosItem {
+  id: string;
+  toName: string;
+  fromName: string;
+  owner: string;
+  message: string;
+  time: string;
+  status: 'Chờ duyệt' | 'Đã duyệt' | 'Không duyệt';
+  reason: string;
+}
+
+export interface PinnedAnnouncement {
+  title: string;
+  content: string;
+  active: boolean;
+  time: string;
+  updatedBy: string;
+}
+
+export interface ClassTreeStats {
+  checkins: number;
+  skills: number;
+}
+
+export interface RichTextRun {
+  text: string;
+  bold?: boolean;
+  italic?: boolean;
+  underline?: boolean;
+}
+
+export type RichPostBlock =
+  | {
+      type: 'paragraph' | 'heading' | 'list-item';
+      runs: RichTextRun[];
+    }
+  | {
+      type: 'image';
+      src: string;
+      alt?: string;
+    };
+
+export interface RichPostPayload {
+  v: 1;
+  blocks: RichPostBlock[];
+  videoUrl?: string;
 }
 
 export interface ActivityPost {
@@ -44,7 +124,7 @@ export interface ActivityPost {
   author: string;
   owner: string;
   time: string;
-  mediaKind: '' | 'image' | 'video';
+  mediaKind: '' | 'image' | 'video' | 'rich';
   mediaData: string;
   mediaChunkId?: string;
   mediaChunkCount?: number;
@@ -77,6 +157,12 @@ export interface SurveyResponse {
 }
 
 export type EmotionKey = 'happy' | 'anxiety' | 'anger' | 'sad' | 'shame' | 'lonely';
+
+export interface SituationStat {
+  index: number;
+  count: number;
+  bestCount: number;
+}
 
 export interface SheetConfig {
   spreadsheetId: string;

@@ -4,13 +4,31 @@ import {
   emotionQuizData,
   scaleOptions,
 } from '../data/content';
-import { EmotionKey } from '../types';
+import {
+  CheckinMoodKey,
+  EmotionCheckin,
+  EmotionKey,
+  Session,
+} from '../types';
+import { MOOD_OPTIONS } from '../utils/urgent';
 
 interface EmotionPageProps {
+  session: Session | null;
+  onCheckinMood: (checkin: Omit<EmotionCheckin, 'id'>) => Promise<void>;
   onNotify: (type: 'success' | 'error' | 'info', message: string) => void;
 }
 
-export const EmotionPage: React.FC<EmotionPageProps> = ({ onNotify }) => {
+export const EmotionPage: React.FC<EmotionPageProps> = ({
+  session,
+  onCheckinMood,
+  onNotify,
+}) => {
+  const [selectedMood, setSelectedMood] = useState<CheckinMoodKey>('happy');
+  const [checkinName, setCheckinName] = useState('');
+  const [checkinNote, setCheckinNote] = useState('');
+  const [checkinBusy, setCheckinBusy] = useState(false);
+  const [checkedInToday, setCheckedInToday] = useState(false);
+
   const [activeKey, setActiveKey] = useState<EmotionKey | null>(null);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [resultText, setResultText] = useState<{
@@ -19,6 +37,28 @@ export const EmotionPage: React.FC<EmotionPageProps> = ({ onNotify }) => {
   } | null>(null);
 
   const quizRef = useRef<HTMLDivElement>(null);
+
+  const handleCheckinSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const moodMeta = MOOD_OPTIONS.find((m) => m.key === selectedMood);
+    if (!moodMeta) return;
+    setCheckinBusy(true);
+    try {
+      const displayStudent =
+        checkinName.trim() || session?.user || 'Học sinh 6A4';
+      await onCheckinMood({
+        mood: moodMeta.key,
+        moodLabel: moodMeta.label,
+        student: displayStudent,
+        note: checkinNote.trim(),
+        time: new Date().toLocaleString('vi-VN'),
+      });
+      setCheckinNote('');
+      setCheckedInToday(true);
+    } finally {
+      setCheckinBusy(false);
+    }
+  };
 
   const openQuiz = (key: EmotionKey) => {
     setActiveKey(key);
@@ -61,9 +101,90 @@ export const EmotionPage: React.FC<EmotionPageProps> = ({ onNotify }) => {
 
   return (
     <div className="space-y-5">
+      {/* Daily Mood Check-in */}
+      <div className="rounded-2xl border border-[#cce4d8] bg-gradient-to-br from-[#f6fcf8] via-white to-[#eff8ff] p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="m-0 text-2xl font-bold text-[#073b78]">
+            🌈 Check-in cảm xúc hôm nay
+          </h3>
+          <span className="rounded-xl border border-[#b9e6d0] bg-[#eef9f4] px-3 py-1.5 text-[14px] font-semibold text-[#0d5f3d]">
+            🍃 +1 lá cho Cây cảm xúc 6A4
+          </span>
+        </div>
+        <p className="mt-2 mb-4 text-[17px] leading-relaxed text-[#17324d]">
+          Hôm nay em cảm thấy thế nào? Chọn biểu tượng cảm xúc phù hợp nhất và
+          gửi về góc chung của lớp 6A4 nhé.
+        </p>
+
+        <form onSubmit={handleCheckinSubmit} className="space-y-4">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
+            {MOOD_OPTIONS.map((mood) => {
+              const active = selectedMood === mood.key;
+              return (
+                <button
+                  key={mood.key}
+                  type="button"
+                  onClick={() => setSelectedMood(mood.key)}
+                  className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border p-3 text-center transition ${
+                    active
+                      ? 'border-[#0877d9] bg-[#e8f3fc] shadow-sm ring-2 ring-[#0877d9]/30'
+                      : 'border-[#d7e7f5] bg-white hover:bg-[#f4f9fe]'
+                  }`}
+                >
+                  <span className="text-3xl leading-none" aria-hidden="true">
+                    {mood.emoji}
+                  </span>
+                  <span className="mt-2 text-[15px] font-bold text-[#073b78]">
+                    {mood.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <label className="block text-[15px] font-semibold text-[#17324d]">
+              Tên hoặc biệt danh (không bắt buộc)
+              <input
+                value={checkinName}
+                onChange={(e) => setCheckinName(e.target.value)}
+                maxLength={80}
+                placeholder={session?.user || 'Để trống nếu muốn ghi Học sinh 6A4'}
+                className="mt-1.5 block w-full rounded-xl border border-[#c9d9e7] bg-white px-4 py-2.5 text-[16px] text-[#17324d]"
+              />
+            </label>
+            <label className="block text-[15px] font-semibold text-[#17324d]">
+              Ghi chú ngắn hôm nay (không bắt buộc)
+              <input
+                value={checkinNote}
+                onChange={(e) => setCheckinNote(e.target.value)}
+                maxLength={250}
+                placeholder="Ví dụ: Hôm nay em vui vì được bạn giúp đỡ..."
+                className="mt-1.5 block w-full rounded-xl border border-[#c9d9e7] bg-white px-4 py-2.5 text-[16px] text-[#17324d]"
+              />
+            </label>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="submit"
+              disabled={checkinBusy}
+              className="min-h-[46px] cursor-pointer rounded-xl bg-[#0877d9] px-5 py-2.5 text-[16px] font-semibold text-white transition hover:bg-[#0663b8] disabled:opacity-60"
+            >
+              {checkinBusy ? 'Đang gửi check-in...' : '🍃 Gửi check-in cảm xúc'}
+            </button>
+            {checkedInToday && (
+              <span className="text-[15px] font-semibold text-[#0d5f3d]">
+                ✓ Đã ghi nhận cảm xúc và thêm 1 lá xanh cho Cây lớp 6A4!
+              </span>
+            )}
+          </div>
+        </form>
+      </div>
+
       <div className="rounded-2xl border border-[#d7e7f5] bg-white p-6 shadow-sm">
         <h3 className="m-0 mb-3 text-2xl font-bold text-[#073b78]">
-          💗 Góc cảm xúc
+          💗 Góc cảm xúc – 5 câu tự nhận biết
         </h3>
         <p className="mb-5 text-[17px] leading-relaxed text-[#17324d]">
           Chọn một trạng thái để làm 5 câu hỏi tự nhận biết. Em hãy trả lời theo

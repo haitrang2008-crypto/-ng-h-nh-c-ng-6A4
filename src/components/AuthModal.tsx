@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ADMIN_EMAIL, ADMIN_PASS } from '../data/content';
 import {
   registerStudentAccountCloud,
-  verifyStudentAccountCloud,
+  verifyStudentAccountDetailed,
 } from '../services/firestoreDb';
 import { loadAccounts, saveAccounts } from '../services/storage';
 import { Session, UserRole } from '../types';
@@ -24,24 +24,56 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [role, setRole] = useState<UserRole>('student');
   const [user, setUser] = useState('');
   const [pass, setPass] = useState('');
+  const [showPass, setShowPass] = useState(false);
 
   const [regName, setRegName] = useState('');
   const [regUser, setRegUser] = useState('');
   const [regPass, setRegPass] = useState('');
   const [regPass2, setRegPass2] = useState('');
+  const [showRegPass, setShowRegPass] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState('');
+
+  useEffect(() => {
+    if (open) {
+      setMode('login');
+      setRole('student');
+      setPass('');
+      setShowPass(false);
+      setShowRegPass(false);
+      setFormError('');
+    }
+  }, [open]);
 
   if (!open) return null;
 
+  const reportError = (msg: string) => {
+    setFormError(msg);
+    onNotify('error', msg);
+  };
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError('');
     const trimmedUser = user.trim();
+
+    if (!trimmedUser || !pass) {
+      reportError('Vui lòng nhập đầy đủ tên tài khoản và mật khẩu.');
+      return;
+    }
+
     if (role === 'admin') {
       if (
         trimmedUser.toLowerCase() !== ADMIN_EMAIL.toLowerCase() ||
         pass !== ADMIN_PASS
       ) {
-        onNotify('error', 'Thông tin đăng nhập quản trị không đúng.');
+        if (!trimmedUser.includes('@')) {
+          reportError(
+            'Bạn đang chọn vai trò Quản trị viên / Giáo viên. Nếu là học sinh, hãy đổi Vai trò sang "Học sinh lớp 6A4".'
+          );
+        } else {
+          reportError('Thông tin đăng nhập quản trị không đúng.');
+        }
         return;
       }
       onLoginSuccess({ role: 'admin', user: ADMIN_EMAIL });
@@ -52,7 +84,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
     setSubmitting(true);
     try {
-      let account = await verifyStudentAccountCloud(trimmedUser, pass);
+      const check = await verifyStudentAccountDetailed(trimmedUser, pass);
+      let account: { name: string; username: string } | null =
+        check.status === 'ok' ? check.account : null;
+
       if (!account) {
         // Fallback for legacy accounts created locally before cloud sync
         const legacy = loadAccounts().find(
@@ -62,26 +97,39 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         );
         if (legacy) {
           account = { name: legacy.name, username: legacy.username };
-          void registerStudentAccountCloud(
-            legacy.name,
-            legacy.username,
-            legacy.password
-          );
+          try {
+            await registerStudentAccountCloud(
+              legacy.name,
+              legacy.username,
+              legacy.password
+            );
+          } catch {
+            // Keep login working even if background cloud migration fails
+          }
         }
       }
 
       if (!account) {
-        onNotify(
-          'error',
-          'Tài khoản hoặc mật khẩu chưa đúng. Nếu chưa có tài khoản, hãy chọn Đăng ký tài khoản.'
-        );
+        if (check.status === 'wrong_password') {
+          reportError(
+            'Mật khẩu chưa đúng. Hãy kiểm tra chữ hoa/thường hoặc tắt bộ gõ tiếng Việt khi nhập mật khẩu.'
+          );
+        } else {
+          reportError(
+            'Không tìm thấy tài khoản học sinh này trên hệ thống. Hãy kiểm tra đúng "Tên tài khoản" lúc đăng ký (không phải họ tên), hoặc bấm "Đăng ký tài khoản" để tạo mới.'
+          );
+        }
         return;
       }
+
       onLoginSuccess({ role: 'student', user: account.username });
       setPass('');
+      setFormError('');
       onClose();
     } catch {
-      onNotify('error', 'Không thể kết nối máy chủ đăng nhập. Vui lòng thử lại.');
+      reportError(
+        'Không thể kết nối máy chủ đăng nhập. Vui lòng kiểm tra mạng và thử lại.'
+      );
     } finally {
       setSubmitting(false);
     }
@@ -89,22 +137,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError('');
     const name = regName.trim();
     const u = regUser.trim();
     if (!name || !u || !regPass) {
-      onNotify('error', 'Em hãy nhập đầy đủ thông tin.');
+      reportError('Em hãy nhập đầy đủ thông tin.');
       return;
     }
     if (u.length < 4) {
-      onNotify('error', 'Tên tài khoản cần ít nhất 4 ký tự.');
+      reportError('Tên tài khoản cần ít nhất 4 ký tự.');
       return;
     }
     if (regPass.length < 6) {
-      onNotify('error', 'Mật khẩu cần ít nhất 6 ký tự.');
+      reportError('Mật khẩu cần ít nhất 6 ký tự.');
       return;
     }
     if (regPass !== regPass2) {
-      onNotify('error', 'Hai lần nhập mật khẩu chưa khớp.');
+      reportError('Hai lần nhập mật khẩu chưa khớp.');
       return;
     }
 
@@ -112,31 +161,40 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     try {
       const result = await registerStudentAccountCloud(name, u, regPass);
       if (!result.ok) {
-        onNotify('error', result.error || 'Tên tài khoản này đã được sử dụng.');
+        reportError(result.error || 'Tên tài khoản này đã được sử dụng.');
         return;
       }
+      const createdUsername = result.username || u;
       const accounts = loadAccounts();
-      if (!accounts.some((a) => a.username.toLowerCase() === u.toLowerCase())) {
-        accounts.push({ name, username: u, password: regPass });
+      if (
+        !accounts.some(
+          (a) => a.username.toLowerCase() === createdUsername.toLowerCase()
+        )
+      ) {
+        accounts.push({ name, username: createdUsername, password: regPass });
         try {
           saveAccounts(accounts);
         } catch {
           // Ignore localStorage quota failures when cloud succeeds
         }
       }
+
       setRegName('');
       setRegUser('');
       setRegPass('');
       setRegPass2('');
-      setUser(u);
+      setUser(createdUsername);
+      setPass('');
       setRole('student');
-      setMode('login');
+      setFormError('');
+      onLoginSuccess({ role: 'student', user: createdUsername });
+      onClose();
       onNotify(
         'success',
-        'Đăng ký thành công trên hệ thống. Em có thể đăng nhập từ mọi thiết bị.'
+        `Đăng ký thành công tài khoản "${createdUsername}"! Em đã được đăng nhập tự động.`
       );
     } catch {
-      onNotify('error', 'Không lưu được tài khoản lên hệ thống. Vui lòng thử lại.');
+      reportError('Không lưu được tài khoản lên hệ thống. Vui lòng thử lại.');
     } finally {
       setSubmitting(false);
     }
@@ -153,13 +211,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {mode === 'login' ? 'Đăng nhập' : 'Đăng ký tài khoản học sinh'}
         </h3>
 
+        {formError && (
+          <div
+            role="alert"
+            className="mt-4 rounded-xl border border-[#f1c0c0] bg-[#fdeaea] p-3.5 text-[15px] leading-relaxed font-medium text-[#8a1f1f]"
+          >
+            {formError}
+          </div>
+        )}
+
         {mode === 'login' ? (
-          <form onSubmit={handleLogin} className="mt-5 grid gap-4">
+          <form onSubmit={handleLogin} className="mt-4 grid gap-4">
             <label className="block text-[16px] font-semibold text-[#17324d]">
               Vai trò
               <select
                 value={role}
-                onChange={(e) => setRole(e.target.value as UserRole)}
+                onChange={(e) => {
+                  setRole(e.target.value as UserRole);
+                  setFormError('');
+                }}
                 className="mt-2 block w-full rounded-xl border border-[#c9d9e7] bg-white px-4 py-3 text-[16px] text-[#17324d] focus:border-[#0877d9] focus:outline-none focus:ring-2 focus:ring-[#0877d9]/25"
               >
                 <option value="student">Học sinh lớp 6A4</option>
@@ -168,28 +238,49 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </label>
 
             <label className="block text-[16px] font-semibold text-[#17324d]">
-              Tài khoản
+              {role === 'admin'
+                ? 'Email quản trị'
+                : 'Tên tài khoản (không phải họ và tên)'}
               <input
                 value={user}
-                onChange={(e) => setUser(e.target.value)}
+                onChange={(e) => {
+                  setUser(e.target.value);
+                  if (formError) setFormError('');
+                }}
                 required
                 autoComplete="username"
-                placeholder="Nhập tài khoản"
+                placeholder={
+                  role === 'admin'
+                    ? 'Nhập email quản trị'
+                    : 'Nhập tên tài khoản đã đăng ký'
+                }
                 className="mt-2 block w-full rounded-xl border border-[#c9d9e7] px-4 py-3 text-[16px] text-[#17324d] focus:border-[#0877d9] focus:outline-none focus:ring-2 focus:ring-[#0877d9]/25"
               />
             </label>
 
             <label className="block text-[16px] font-semibold text-[#17324d]">
               Mật khẩu
-              <input
-                type="password"
-                value={pass}
-                onChange={(e) => setPass(e.target.value)}
-                required
-                autoComplete="current-password"
-                placeholder="Nhập mật khẩu"
-                className="mt-2 block w-full rounded-xl border border-[#c9d9e7] px-4 py-3 text-[16px] text-[#17324d] focus:border-[#0877d9] focus:outline-none focus:ring-2 focus:ring-[#0877d9]/25"
-              />
+              <div className="relative mt-2">
+                <input
+                  type={showPass ? 'text' : 'password'}
+                  value={pass}
+                  onChange={(e) => {
+                    setPass(e.target.value);
+                    if (formError) setFormError('');
+                  }}
+                  required
+                  autoComplete="current-password"
+                  placeholder="Nhập mật khẩu"
+                  className="block w-full rounded-xl border border-[#c9d9e7] py-3 pr-16 pl-4 text-[16px] text-[#17324d] focus:border-[#0877d9] focus:outline-none focus:ring-2 focus:ring-[#0877d9]/25"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPass((v) => !v)}
+                  className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer rounded-lg px-2.5 py-1.5 text-[14px] font-semibold text-[#075eb0] hover:bg-[#e8f3fc]"
+                >
+                  {showPass ? 'Ẩn' : 'Hiện'}
+                </button>
+              </div>
             </label>
 
             <div className="mt-2 flex flex-wrap gap-2.5">
@@ -202,7 +293,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => setMode('register')}
+                onClick={() => {
+                  setMode('register');
+                  setFormError('');
+                }}
                 className="min-h-[44px] cursor-pointer rounded-xl border border-[#d7e7f5] bg-[#e8f3fc] px-4 py-2.5 text-[16px] font-semibold text-[#073b78] transition hover:bg-[#dcecfb]"
               >
                 Đăng ký tài khoản
@@ -219,56 +313,77 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         ) : (
           <form onSubmit={handleRegister} className="mt-4 grid gap-4">
             <div className="rounded-xl border border-[#d4eafa] bg-[#eff8ff] p-3.5 text-[15px] leading-relaxed text-[#17324d]">
-              Tạo tài khoản học sinh lớp 6A4. Hãy tự bảo mật mật khẩu và không
-              dùng chung với tài khoản cá nhân quan trọng.
+              Tạo tài khoản học sinh lớp 6A4. Em hãy ghi nhớ <b>Tên tài khoản</b>{' '}
+              và <b>Mật khẩu</b> để đăng nhập trên mọi thiết bị.
             </div>
 
             <label className="block text-[16px] font-semibold text-[#17324d]">
               Họ và tên học sinh
               <input
                 value={regName}
-                onChange={(e) => setRegName(e.target.value)}
+                onChange={(e) => {
+                  setRegName(e.target.value);
+                  if (formError) setFormError('');
+                }}
                 required
                 maxLength={80}
-                placeholder="Nhập họ và tên"
+                placeholder="Ví dụ: Nguyễn Minh An"
                 className="mt-2 block w-full rounded-xl border border-[#c9d9e7] px-4 py-3 text-[16px] text-[#17324d] focus:border-[#0877d9] focus:outline-none focus:ring-2 focus:ring-[#0877d9]/25"
               />
             </label>
 
             <label className="block text-[16px] font-semibold text-[#17324d]">
-              Tên tài khoản
+              Tên tài khoản (từ 4 ký tự, dùng để đăng nhập)
               <input
                 value={regUser}
-                onChange={(e) => setRegUser(e.target.value)}
+                onChange={(e) => {
+                  setRegUser(e.target.value);
+                  if (formError) setFormError('');
+                }}
                 required
                 minLength={4}
                 maxLength={40}
                 autoComplete="username"
-                placeholder="Tạo tên đăng nhập"
+                placeholder="Ví dụ: minhan6a4"
                 className="mt-2 block w-full rounded-xl border border-[#c9d9e7] px-4 py-3 text-[16px] text-[#17324d] focus:border-[#0877d9] focus:outline-none focus:ring-2 focus:ring-[#0877d9]/25"
               />
             </label>
 
             <label className="block text-[16px] font-semibold text-[#17324d]">
               Mật khẩu
-              <input
-                type="password"
-                value={regPass}
-                onChange={(e) => setRegPass(e.target.value)}
-                required
-                minLength={6}
-                autoComplete="new-password"
-                placeholder="Ít nhất 6 ký tự"
-                className="mt-2 block w-full rounded-xl border border-[#c9d9e7] px-4 py-3 text-[16px] text-[#17324d] focus:border-[#0877d9] focus:outline-none focus:ring-2 focus:ring-[#0877d9]/25"
-              />
+              <div className="relative mt-2">
+                <input
+                  type={showRegPass ? 'text' : 'password'}
+                  value={regPass}
+                  onChange={(e) => {
+                    setRegPass(e.target.value);
+                    if (formError) setFormError('');
+                  }}
+                  required
+                  minLength={6}
+                  autoComplete="new-password"
+                  placeholder="Ít nhất 6 ký tự"
+                  className="block w-full rounded-xl border border-[#c9d9e7] py-3 pr-16 pl-4 text-[16px] text-[#17324d] focus:border-[#0877d9] focus:outline-none focus:ring-2 focus:ring-[#0877d9]/25"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowRegPass((v) => !v)}
+                  className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer rounded-lg px-2.5 py-1.5 text-[14px] font-semibold text-[#075eb0] hover:bg-[#e8f3fc]"
+                >
+                  {showRegPass ? 'Ẩn' : 'Hiện'}
+                </button>
+              </div>
             </label>
 
             <label className="block text-[16px] font-semibold text-[#17324d]">
               Nhập lại mật khẩu
               <input
-                type="password"
+                type={showRegPass ? 'text' : 'password'}
                 value={regPass2}
-                onChange={(e) => setRegPass2(e.target.value)}
+                onChange={(e) => {
+                  setRegPass2(e.target.value);
+                  if (formError) setFormError('');
+                }}
                 required
                 minLength={6}
                 autoComplete="new-password"
@@ -287,7 +402,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => setMode('login')}
+                onClick={() => {
+                  setMode('login');
+                  setFormError('');
+                }}
                 className="min-h-[44px] cursor-pointer rounded-xl border border-[#d7e7f5] bg-[#e8f3fc] px-4 py-2.5 text-[16px] font-semibold text-[#073b78] transition hover:bg-[#dcecfb]"
               >
                 Quay lại đăng nhập
