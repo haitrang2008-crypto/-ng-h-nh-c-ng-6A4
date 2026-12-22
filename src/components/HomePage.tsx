@@ -1,7 +1,14 @@
 import React from 'react';
 import { ClassTreeStats, PageId, PinnedAnnouncement } from '../types';
 import { ClassEmotionTree } from './ClassEmotionTree';
-import { ShareQrCard } from './ShareQrCard';
+import {
+  AiTileArt,
+  EmotionTileArt,
+  KudosTileArt,
+  SafetyTileArt,
+  ShareTileArt,
+  SkillsTileArt,
+} from './ClassIllustrations';
 
 interface HomePageProps {
   announcement: PinnedAnnouncement | null;
@@ -10,36 +17,54 @@ interface HomePageProps {
   onNavigate: (page: PageId) => void;
 }
 
-const HOME_TILES: Array<{ page: PageId; title: string; desc: string }> = [
+const HOME_TILES: Array<{
+  page: PageId;
+  title: string;
+  desc: string;
+  Art: React.ComponentType<{ className?: string }>;
+  artBgClass: string;
+}> = [
   {
     page: 'emotion',
-    title: '💗 Góc cảm xúc',
-    desc: 'Check-in cảm xúc hằng ngày và tự nhận biết.',
+    title: 'Góc cảm xúc',
+    desc: 'Check-in tâm trạng mỗi ngày và lắng nghe bản thân.',
+    Art: EmotionTileArt,
+    artBgClass: 'bg-[#fff2f0]',
   },
   {
     page: 'share',
-    title: '💬 Em cần chia sẻ',
-    desc: 'Gửi tâm tư riêng tư đến giáo viên phụ trách.',
+    title: 'Em cần chia sẻ',
+    desc: 'Gửi tâm tư riêng tư đến giáo viên chủ nhiệm.',
+    Art: ShareTileArt,
+    artBgClass: 'bg-[#eef6ff]',
   },
   {
     page: 'ai',
-    title: '🤖 Hỏi – đáp cùng AI',
-    desc: 'Nhận gợi ý ban đầu cho băn khoăn thường gặp.',
+    title: 'Hỏi – đáp cùng AI',
+    desc: 'Nhận gợi ý ban đầu cho những băn khoăn thường gặp.',
+    Art: AiTileArt,
+    artBgClass: 'bg-[#f6f3ff]',
   },
   {
     page: 'kudos',
-    title: '🌸 Góc lời khen bạn bè',
-    desc: 'Gửi lời khen, cảm ơn tích cực đến bạn cùng lớp.',
+    title: 'Góc lời khen bạn bè',
+    desc: 'Gửi lời khen và cảm ơn tích cực đến bạn cùng lớp.',
+    Art: KudosTileArt,
+    artBgClass: 'bg-[#fff8ea]',
   },
   {
     page: 'skills',
-    title: '🧘 Kiểm soát cảm xúc',
-    desc: 'Học cách bình tĩnh và điều chỉnh cảm xúc.',
+    title: 'Kiểm soát cảm xúc',
+    desc: 'Luyện tập cách bình tĩnh và điều chỉnh cảm xúc.',
+    Art: SkillsTileArt,
+    artBgClass: 'bg-[#effaf3]',
   },
   {
     page: 'safety',
-    title: '🛡️ Phòng tránh bắt nạt',
-    desc: 'Nhận biết nguy cơ và tìm người lớn hỗ trợ.',
+    title: 'Phòng tránh bắt nạt',
+    desc: 'Nhận biết nguy cơ sớm và tìm người lớn hỗ trợ.',
+    Art: SafetyTileArt,
+    artBgClass: 'bg-[#eef5fc]',
   },
 ];
 
@@ -54,64 +79,60 @@ export const HomePage: React.FC<HomePageProps> = ({
     Boolean(announcement?.content.trim() || announcement?.title.trim());
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6 sm:space-y-7">
       {showAnnouncement && announcement && (
         <section
           aria-label="Thông báo ghim của giáo viên chủ nhiệm"
-          className="rounded-2xl border-2 border-[#7cc0f8] bg-gradient-to-r from-[#eef7ff] to-[#f8fcff] p-5 shadow-sm"
+          className="rounded-2xl border border-[#cfe4f8] bg-[#f2f8ff] p-5 shadow-[0_2px_12px_rgba(7,59,120,0.04)] sm:p-6"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="m-0 text-xl font-bold text-[#073b78]">
-              📌 {announcement.title || 'Thông báo từ Giáo viên chủ nhiệm'}
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h3 className="m-0 text-[18px] font-bold tracking-tight text-[#073b78] sm:text-[20px]">
+              {announcement.title || 'Thông báo từ Giáo viên chủ nhiệm'}
             </h3>
             {announcement.time && (
-              <span className="text-[14px] font-medium text-[#4f657a]">
-                Cập nhật: {announcement.time}
+              <span className="text-[13px] font-medium text-[#5f7489]">
+                Cập nhật {announcement.time}
               </span>
             )}
           </div>
-          <p className="mt-2.5 mb-0 whitespace-pre-wrap text-[17px] leading-relaxed text-[#17324d]">
+          <p className="mt-2.5 mb-0 whitespace-pre-wrap text-[15px] leading-relaxed text-[#23415c] sm:text-[15.5px]">
             {announcement.content}
           </p>
         </section>
       )}
 
-      <div className="rounded-2xl border border-[#d7e7f5] bg-white p-6 shadow-sm">
-        <h3 className="m-0 mb-5 text-2xl font-bold text-[#073b78]">
-          Chào mừng em đến với Góc đồng hành 6A4
-        </h3>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {HOME_TILES.map((tile) => (
+      {/* 6 Core Feature Tiles with cohesive storybook illustrations */}
+      <section className="rounded-2xl border border-[#e4edf6] bg-white p-5 shadow-[0_2px_12px_rgba(7,59,120,0.04)] sm:p-7">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+          {HOME_TILES.map(({ page, title, desc, Art, artBgClass }) => (
             <button
-              key={tile.page}
+              key={page}
               type="button"
-              onClick={() => onNavigate(tile.page)}
-              className="cursor-pointer rounded-2xl border border-[#d7e7f5] bg-white p-5 text-left transition duration-150 hover:-translate-y-0.5 hover:border-[#8dc3ee] hover:bg-[#f6fbff] focus:outline-none focus:ring-2 focus:ring-[#0877d9]"
+              onClick={() => onNavigate(page)}
+              className="group flex h-full cursor-pointer flex-col rounded-xl border border-[#e8eff6] bg-[#f8fbff] p-5 text-left transition duration-150 hover:-translate-y-0.5 hover:border-[#bdd7f1] hover:bg-[#f1f7ff] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0877d9] sm:p-6"
             >
-              <h4 className="m-0 mb-2 text-[19px] font-bold text-[#07569c]">
-                {tile.title}
+              <span
+                className={`flex h-16 w-16 items-center justify-center rounded-2xl border border-[#e6eef7] transition-transform duration-150 group-hover:scale-105 ${artBgClass}`}
+              >
+                <Art className="h-14 w-14" />
+              </span>
+              <h4 className="m-0 mt-4 text-[17px] font-bold leading-snug text-[#073b78]">
+                {title}
               </h4>
-              <p className="m-0 text-[16px] leading-relaxed text-[#4f657a]">
-                {tile.desc}
+              <p className="m-0 mt-2 text-[14.5px] leading-relaxed text-[#556b82]">
+                {desc}
               </p>
             </button>
           ))}
         </div>
-      </div>
+      </section>
 
+      {/* Main Interactive Focal Point */}
       <ClassEmotionTree
         treeStats={treeStats}
         approvedKudosCount={approvedKudosCount}
         onNavigate={onNavigate}
       />
-
-      <div className="rounded-2xl border border-[#f4dfad] bg-[#fff8e8] p-5 text-[16px] leading-relaxed text-[#17324d]">
-        <b>Cần giúp đỡ ngay?</b> Nếu em bị đe dọa, bị đánh hoặc cảm thấy không
-        an toàn, hãy tìm gặp ngay giáo viên, cha mẹ hoặc người lớn đáng tin cậy.
-        Đừng chỉ chờ AI trả lời.
-      </div>
-
-      <ShareQrCard />
     </div>
   );
 };

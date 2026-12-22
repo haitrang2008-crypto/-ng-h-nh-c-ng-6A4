@@ -1,5 +1,11 @@
+import { Award, Heart, Wind } from 'lucide-react';
 import React from 'react';
 import { ClassTreeStats, PageId } from '../types';
+import {
+  TreeFlowerBadgeArt,
+  TreeLeafBadgeArt,
+  TreeSkillBadgeArt,
+} from './ClassIllustrations';
 
 interface ClassEmotionTreeProps {
   treeStats: ClassTreeStats;
@@ -71,28 +77,26 @@ export const ClassEmotionTree: React.FC<ClassEmotionTreeProps> = ({
       : 'Mầm xanh 6A4 đang lớn lên';
 
   return (
-    <section className="rounded-2xl border border-[#cce4d8] bg-gradient-to-br from-[#f6fcf8] via-white to-[#eff8ff] p-6 shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 className="m-0 text-2xl font-bold text-[#073b78]">
-            🌳 Cây cảm xúc lớp 6A4
-          </h3>
-          <p className="mt-1 mb-0 text-[16px] text-[#4f657a]">
-            Mỗi lượt check-in cảm xúc, hoàn thành kỹ năng (+1 lá) hoặc gửi lời
-            khen bạn bè được duyệt (+1 hoa) sẽ giúp cây của lớp thêm xanh tốt.
-          </p>
-        </div>
-        <span className="rounded-xl border border-[#b9e6d0] bg-[#eef9f4] px-3.5 py-2 text-[15px] font-bold text-[#0d5f3d]">
-          ✨ {stageLabel}
+    <section className="rounded-2xl border border-[#d6e8de] bg-gradient-to-br from-[#f6fcf8] via-white to-[#f3f9ff] p-6 shadow-[0_4px_20px_rgba(7,59,120,0.05)] sm:p-8">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h3 className="m-0 text-[21px] font-bold tracking-tight text-[#073b78] sm:text-[24px]">
+          Cây cảm xúc lớp 6A4
+        </h3>
+        <span className="text-[14px] font-semibold text-[#0d7a4f]">
+          {stageLabel}
         </span>
       </div>
+      <p className="mt-1.5 mb-0 text-[15px] leading-relaxed text-[#556b82]">
+        Mỗi lượt check-in cảm xúc, hoàn thành kỹ năng (+1 lá) hoặc lời khen bạn
+        bè được duyệt (+1 hoa) sẽ giúp cây của lớp thêm xanh tốt.
+      </p>
 
-      <div className="mt-5 grid grid-cols-1 items-center gap-6 md:grid-cols-[290px_1fr]">
+      <div className="mt-6 grid grid-cols-1 items-center gap-6 md:grid-cols-[276px_1fr]">
         {/* Illustrated SVG Tree */}
-        <div className="flex justify-center rounded-2xl border border-[#d7e7f5] bg-white p-4">
+        <div className="flex justify-center rounded-xl bg-[#f4faf6] p-4">
           <svg
             viewBox="0 0 320 260"
-            className="h-[220px] w-full max-w-[280px]"
+            className="h-[210px] w-full max-w-[260px]"
             role="img"
             aria-label={`Cây cảm xúc lớp 6A4 với ${leafCount} lá và ${flowerCount} hoa`}
           >
@@ -152,62 +156,67 @@ export const ClassEmotionTree: React.FC<ClassEmotionTreeProps> = ({
         </div>
 
         {/* Stats & Actions */}
-        <div className="space-y-4">
-          <div className="grid grid-cols-3 gap-3">
-            <div className="rounded-xl border border-[#cce4d8] bg-white p-3.5 text-center">
-              <b className="block text-2xl text-[#15803d] tabular-nums">
+        <div className="space-y-5">
+          <div className="grid grid-cols-3 divide-x divide-[#e4edf6] rounded-xl bg-[#f8fbff] py-4">
+            <div className="flex flex-col items-center px-2 text-center">
+              <TreeLeafBadgeArt className="mb-1.5 h-9 w-9" />
+              <b className="block text-[25px] font-bold leading-tight text-[#0d7a4f] tabular-nums">
                 {leafCount}
               </b>
-              <span className="text-[14px] font-medium text-[#4f657a]">
-                🍃 Lá xanh
+              <span className="mt-0.5 block text-[13.5px] font-medium text-[#5f7489]">
+                Lá xanh
               </span>
             </div>
-            <div className="rounded-xl border border-[#f5d0de] bg-white p-3.5 text-center">
-              <b className="block text-2xl text-[#be185d] tabular-nums">
+            <div className="flex flex-col items-center px-2 text-center">
+              <TreeFlowerBadgeArt className="mb-1.5 h-9 w-9" />
+              <b className="block text-[25px] font-bold leading-tight text-[#c9366a] tabular-nums">
                 {flowerCount}
               </b>
-              <span className="text-[14px] font-medium text-[#4f657a]">
-                🌸 Bông hoa
+              <span className="mt-0.5 block text-[13.5px] font-medium text-[#5f7489]">
+                Bông hoa
               </span>
             </div>
-            <div className="rounded-xl border border-[#d7e7f5] bg-white p-3.5 text-center">
-              <b className="block text-2xl text-[#073b78] tabular-nums">
+            <div className="flex flex-col items-center px-2 text-center">
+              <TreeSkillBadgeArt className="mb-1.5 h-9 w-9" />
+              <b className="block text-[25px] font-bold leading-tight text-[#073b78] tabular-nums">
                 {treeStats.skills}
               </b>
-              <span className="text-[14px] font-medium text-[#4f657a]">
-                🧠 Kỹ năng
+              <span className="mt-0.5 block text-[13.5px] font-medium text-[#5f7489]">
+                Kỹ năng
               </span>
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#d7e7f5] bg-white p-4 text-[15px] leading-relaxed text-[#17324d]">
-            Lớp 6A4 đã có <b>{treeStats.checkins} lượt check-in cảm xúc</b>,{' '}
-            <b>{treeStats.skills} lượt thực hành kỹ năng</b> và{' '}
-            <b>{approvedKudosCount} lời khen bạn bè</b>. Hãy tiếp tục nuôi cây
-            mỗi ngày nhé!
-          </div>
+          <p className="m-0 text-[15px] leading-relaxed text-[#35536d]">
+            Lớp 6A4 đã có <b className="text-[#17324d]">{treeStats.checkins} lượt check-in cảm xúc</b>,{' '}
+            <b className="text-[#17324d]">{treeStats.skills} lượt thực hành kỹ năng</b> và{' '}
+            <b className="text-[#17324d]">{approvedKudosCount} lời khen bạn bè</b>. Hãy tiếp tục nuôi cây mỗi ngày nhé!
+          </p>
 
           <div className="flex flex-wrap gap-2.5">
             <button
               type="button"
               onClick={() => onNavigate('emotion')}
-              className="min-h-[44px] cursor-pointer rounded-xl bg-[#0877d9] px-4 py-2.5 text-[15px] font-semibold text-white transition hover:bg-[#0663b8]"
+              className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl bg-[#0877d9] px-4 py-2.5 text-[14.5px] font-semibold text-white transition hover:bg-[#0663b8]"
             >
-              💗 Check-in cảm xúc (+1 lá)
+              <Heart className="h-4 w-4 shrink-0" />
+              <span>Check-in cảm xúc</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate('kudos')}
-              className="min-h-[44px] cursor-pointer rounded-xl border border-[#f5d0de] bg-[#fff1f6] px-4 py-2.5 text-[15px] font-semibold text-[#9d174d] transition hover:bg-[#ffe4ee]"
+              className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-[#e4edf6] bg-[#fff5f8] px-4 py-2.5 text-[14.5px] font-semibold text-[#a82454] transition hover:bg-[#ffebf1]"
             >
-              🌸 Gửi lời khen bạn (+1 hoa)
+              <Award className="h-4 w-4 shrink-0" />
+              <span>Gửi lời khen</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate('skills')}
-              className="min-h-[44px] cursor-pointer rounded-xl border border-[#cce4d8] bg-[#eef9f4] px-4 py-2.5 text-[15px] font-semibold text-[#0d5f3d] transition hover:bg-[#dff4e8]"
+              className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-[#e4edf6] bg-[#f2fbf6] px-4 py-2.5 text-[14.5px] font-semibold text-[#0d6e47] transition hover:bg-[#e4f7ed]"
             >
-              🧠 Học kỹ năng (+1 lá)
+              <Wind className="h-4 w-4 shrink-0" />
+              <span>Học kỹ năng</span>
             </button>
           </div>
         </div>

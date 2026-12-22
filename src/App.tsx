@@ -1,3 +1,18 @@
+import {
+  Award,
+  CalendarDays,
+  Compass,
+  Heart,
+  Home,
+  LogOut,
+  Menu,
+  MessageCircle,
+  QrCode,
+  Shield,
+  User,
+  Users,
+  X,
+} from 'lucide-react';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import defaultBannerImg from './assets/images/school_banner_default_1796825060487.jpg';
 import { ActivitiesPage } from './components/ActivitiesPage';
@@ -12,6 +27,7 @@ import { HomePage } from './components/HomePage';
 import { KudosPage } from './components/KudosPage';
 import { LibraryPage } from './components/LibraryPage';
 import { SharePage } from './components/SharePage';
+import { ShareQrModal } from './components/ShareQrCard';
 import { SituationsPage } from './components/SituationsPage';
 import { ADMIN_EMAIL } from './data/content';
 import {
@@ -82,24 +98,64 @@ import {
   ToastState,
 } from './types';
 
-const NAV_ITEMS: Array<{ id: PageId; label: string }> = [
-  { id: 'home', label: '🏠 Trang chủ' },
-  { id: 'activities', label: '🎉 Hoạt động lớp 6A4' },
-  { id: 'emotion', label: '💗 Góc cảm xúc' },
-  { id: 'kudos', label: '🌸 Góc lời khen' },
-  { id: 'share', label: '💬 Em cần chia sẻ' },
-  { id: 'ai', label: '🤖 Hỏi – đáp cùng AI' },
-  { id: 'skills', label: '🧠 Kiểm soát cảm xúc' },
-  { id: 'conflict', label: '🤝 Giải quyết mâu thuẫn' },
-  { id: 'safety', label: '🛡️ Phòng tránh bắt nạt' },
-  { id: 'situations', label: '🎭 Tình huống thực tế' },
-  { id: 'library', label: '📚 Thư viện tài liệu' },
+const NAV_ITEMS: Array<{ id: PageId; label: string; shortLabel: string }> = [
+  { id: 'home', label: '🏠 Trang chủ', shortLabel: 'Trang chủ' },
+  { id: 'activities', label: '🎉 Hoạt động lớp 6A4', shortLabel: 'Hoạt động' },
+  { id: 'emotion', label: '💗 Góc cảm xúc', shortLabel: 'Cảm xúc' },
+  { id: 'kudos', label: '🌸 Góc lời khen', shortLabel: 'Lời khen' },
+  { id: 'share', label: '💬 Em cần chia sẻ', shortLabel: 'Chia sẻ' },
+  { id: 'ai', label: '🤖 Hỏi – đáp cùng AI', shortLabel: 'Hỏi AI' },
+  { id: 'skills', label: '🧠 Kiểm soát cảm xúc', shortLabel: 'Kỹ năng' },
+  { id: 'conflict', label: '🤝 Giải quyết mâu thuẫn', shortLabel: 'Mâu thuẫn' },
+  { id: 'safety', label: '🛡️ Phòng tránh bắt nạt', shortLabel: 'An toàn' },
+  { id: 'situations', label: '🎭 Tình huống thực tế', shortLabel: 'Tình huống' },
+  { id: 'library', label: '📚 Thư viện tài liệu', shortLabel: 'Thư viện' },
 ];
+
+const MOBILE_PRIMARY_IDS: PageId[] = [
+  'activities',
+  'emotion',
+  'share',
+  'kudos',
+  'situations',
+];
+
+const MOBILE_PRIMARY_ICONS: Partial<
+  Record<PageId, React.ComponentType<{ className?: string }>>
+> = {
+  activities: CalendarDays,
+  emotion: Heart,
+  share: MessageCircle,
+  kudos: Award,
+  situations: Compass,
+};
+
+const MOBILE_MORE_IDS: PageId[] = [
+  'ai',
+  'skills',
+  'conflict',
+  'safety',
+  'library',
+];
+
+function formatSessionShortLabel(session: Session): string {
+  if (session.role === 'admin') return 'GVCN';
+  const raw = (session.user || '').trim();
+  if (!raw) return 'Học sinh';
+  if (raw.includes('@')) {
+    const localPart = raw.split('@')[0]?.trim();
+    return localPart ? localPart.slice(0, 14) : 'Học sinh';
+  }
+  return raw.length > 16 ? `${raw.slice(0, 15)}…` : raw;
+}
 
 function AppContent() {
   const [page, setPage] = useState<PageId>('home');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileNavRef = useRef<HTMLElement>(null);
   const [session, setSession] = useState<Session | null>(() => loadSession());
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [qrModalOpen, setQrModalOpen] = useState(false);
 
   const [visitCount, setVisitCount] = useState<number>(1200);
   const [bannerData, setBannerData] = useState<string>('');
@@ -852,95 +908,314 @@ function AppContent() {
     (r) => r.urgent && r.status === 'Chưa xử lý'
   ).length;
 
+  const navigateTo = (nextPage: PageId) => {
+    setPage(nextPage);
+    setMobileMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const isDrawerItemActive = MOBILE_MORE_IDS.includes(page);
+  const mobilePrimaryItems = MOBILE_PRIMARY_IDS.map((id) =>
+    NAV_ITEMS.find((item) => item.id === id)
+  ).filter((item): item is { id: PageId; label: string; shortLabel: string } =>
+    Boolean(item)
+  );
+  const mobileMoreItems = MOBILE_MORE_IDS.map((id) =>
+    NAV_ITEMS.find((item) => item.id === id)
+  ).filter((item): item is { id: PageId; label: string; shortLabel: string } =>
+    Boolean(item)
+  );
+
   return (
     <div className="min-h-screen bg-[#f2f8fd] text-[#17324d]">
-      {/* Header */}
-      <header className="flex flex-wrap items-center justify-between gap-4 bg-gradient-to-r from-[#056bc7] to-[#1696ec] px-5 py-4 text-white">
-        <div>
-          <h1 className="m-0 text-xl font-bold tracking-tight sm:text-2xl">
-            💙 GÓC ĐỒNG HÀNH LỚP 6A4
-          </h1>
-          <div className="mt-1 text-[15px] text-white/95">
-            Trường THCS Nậm Tăm · Hiểu cảm xúc – Ứng xử tích cực
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-          <span
-            className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full border border-white/35 bg-white/15 px-3.5 py-2 text-[15px] font-medium text-white tabular-nums"
-            title="Tổng lượt truy cập website"
-          >
-            👥 Lượt truy cập: <b>{visitCount.toLocaleString('vi-VN')}</b>
-          </span>
-
-          <span className="text-[16px] font-medium">
-            {session
-              ? `${session.role === 'admin' ? 'Quản trị: ' : 'Học sinh: '}${
-                  session.user
-                }`
-              : 'Khách'}
-          </span>
-
-          {!session ? (
-            <button
-              type="button"
-              onClick={() => setAuthModalOpen(true)}
-              className="min-h-[44px] cursor-pointer whitespace-nowrap rounded-xl border border-[#d7e7f5] bg-[#e8f3fc] px-4 py-2 text-[16px] font-bold text-[#073b78] transition hover:bg-white"
-            >
-              Đăng nhập
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="min-h-[44px] cursor-pointer whitespace-nowrap rounded-xl border border-[#d7e7f5] bg-[#e8f3fc] px-4 py-2 text-[16px] font-bold text-[#073b78] transition hover:bg-white"
-            >
-              Đăng xuất
-            </button>
-          )}
-        </div>
-      </header>
-
-      {/* Main Wrapper */}
-      <div className="mx-auto my-6 max-w-[1360px] px-4">
-        {/* Crisp Banner */}
-        <section className="mx-auto mb-6 max-w-[920px] overflow-hidden rounded-2xl border border-[#d7e7f5] bg-white shadow-sm">
+      {/* Top Full-Bleed Banner (100% unobstructed) */}
+      <section
+        aria-label="Banner lớp 6A4 Trường THCS Nậm Tăm"
+        className="w-full overflow-hidden border-b border-[#e4edf6] bg-white"
+      >
+        <div className="mx-auto max-w-[1360px]">
           {bannerData ? (
             <img
               src={bannerData}
               alt="Banner lớp 6A4 Trường THCS Nậm Tăm"
               referrerPolicy="no-referrer"
-              className="mx-auto block max-h-[320px] w-full object-contain object-center"
+              className="mx-auto block max-h-[240px] w-full object-contain object-center sm:max-h-[280px] lg:max-h-[320px]"
             />
           ) : (
-            <div className="relative h-[140px] w-full sm:h-[190px] md:h-[240px] lg:h-[280px]">
+            <div className="h-[180px] w-full sm:h-[220px] md:h-[255px] lg:h-[290px]">
               <img
                 src={defaultBannerImg}
                 alt="Banner lớp 6A4 Trường THCS Nậm Tăm"
                 referrerPolicy="no-referrer"
-                className="block h-full w-full object-cover object-[center_35%]"
+                className="block h-full w-full object-cover object-[center_28%]"
               />
             </div>
           )}
-        </section>
+        </div>
 
-        {/* Layout: Sidebar + Content */}
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[270px_1fr]">
-          <aside className="h-max rounded-2xl border border-[#d7e7f5] bg-white p-3.5 shadow-sm">
-            <div className="hidden px-3 py-2 text-[16px] font-bold text-[#073b78] lg:block">
-              DANH MỤC
+        {/* Slim identity & login strip directly below banner (never covers artwork) */}
+        <div className="border-t border-[#edf3f8] bg-white">
+          <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-3 px-3.5 py-2.5 sm:px-5 sm:py-3">
+            <button
+              type="button"
+              onClick={() => navigateTo('home')}
+              className="min-w-0 cursor-pointer border-0 bg-transparent p-0 text-left"
+            >
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <h1 className="m-0 text-[16.5px] font-bold leading-tight tracking-tight text-[#073b78] sm:text-[19px]">
+                  Góc đồng hành lớp 6A4
+                </h1>
+                <span className="text-[12.5px] font-medium text-[#5f7489] sm:text-[13.5px]">
+                  · Trường THCS Nậm Tăm
+                </span>
+              </div>
+              <p className="m-0 mt-0.5 text-[12.5px] text-[#556b82] sm:text-[13.5px]">
+                Chào mừng em — hiểu cảm xúc, ứng xử tích cực mỗi ngày.
+              </p>
+            </button>
+
+            {!session ? (
+              <button
+                type="button"
+                onClick={() => setAuthModalOpen(true)}
+                aria-label="Đăng nhập"
+                className="flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#0877d9] px-3.5 py-1.5 text-[13px] font-semibold text-white transition hover:bg-[#0663b8] sm:min-h-[40px] sm:px-4 sm:text-[13.5px]"
+              >
+                <User className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                <span>Đăng nhập</span>
+              </button>
+            ) : (
+              <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+                <span
+                  title={session.user}
+                  className="flex items-center gap-1 whitespace-nowrap text-[12.5px] font-semibold text-[#073b78] sm:text-[13.5px]"
+                >
+                  <User className="h-3.5 w-3.5 shrink-0 text-[#0877d9]" />
+                  <span>{formatSessionShortLabel(session)}</span>
+                </span>
+                <span className="h-3.5 w-px bg-[#dce8f5]" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  aria-label="Đăng xuất"
+                  className="flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border border-[#e4edf6] bg-[#f8fbff] px-2.5 py-1 text-[12.5px] font-semibold text-[#475f78] transition hover:bg-[#ebf4fe] hover:text-[#073b78] sm:px-3 sm:text-[13px]"
+                >
+                  <LogOut className="h-3.5 w-3.5 shrink-0" />
+                  <span>Đăng xuất</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Mobile Sticky Horizontal Category Strip (focused core items + spacious tap targets) */}
+      <div className="sticky top-0 z-40 border-b border-[#e4edf6] bg-white/95 backdrop-blur-md lg:hidden">
+        <div className="relative flex items-center">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-label={mobileMenuOpen ? 'Đóng danh mục' : 'Mở danh mục'}
+            aria-expanded={mobileMenuOpen}
+            className={`relative flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center border-0 border-r border-[#edf3f9] transition ${
+              mobileMenuOpen || isDrawerItemActive
+                ? 'bg-[#eef6ff] text-[#075eb0]'
+                : 'bg-transparent text-[#073b78] hover:bg-[#f4f9ff]'
+            }`}
+          >
+            {mobileMenuOpen ? (
+              <X className="h-[19px] w-[19px]" />
+            ) : (
+              <Menu className="h-[19px] w-[19px]" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigateTo('home')}
+            aria-label="Trang chủ"
+            className={`flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center border-0 border-r border-[#edf3f9] bg-transparent transition ${
+              page === 'home'
+                ? 'text-[#0877d9]'
+                : 'text-[#4f657a] hover:text-[#0877d9]'
+            }`}
+          >
+            <Home className="h-[18px] w-[18px]" />
+          </button>
+
+          <nav
+            ref={mobileNavRef}
+            aria-label="Danh mục chính"
+            className="flex flex-1 items-center gap-1.5 overflow-x-auto px-2 pr-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {mobilePrimaryItems.map((item) => {
+              const active = page === item.id;
+              const NavIcon = MOBILE_PRIMARY_ICONS[item.id];
+              return (
+                <button
+                  key={`strip-${item.id}`}
+                  type="button"
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => navigateTo(item.id)}
+                  className={`relative flex h-12 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap border-0 bg-transparent px-3 text-[14px] transition ${
+                    active
+                      ? 'font-bold text-[#075eb0]'
+                      : 'font-semibold text-[#314c66] hover:text-[#075eb0]'
+                  }`}
+                >
+                  {NavIcon && (
+                    <NavIcon
+                      className={`h-[15px] w-[15px] shrink-0 ${
+                        active ? 'text-[#0877d9]' : 'text-[#6c8299]'
+                      }`}
+                    />
+                  )}
+                  <span>{item.shortLabel}</span>
+                  {active && (
+                    <span className="absolute right-2.5 bottom-0 left-2.5 h-[2.5px] rounded-full bg-[#0877d9]" />
+                  )}
+                </button>
+              );
+            })}
+            {session?.role === 'admin' && (
+              <button
+                type="button"
+                aria-current={page === 'admin' ? 'page' : undefined}
+                onClick={() => navigateTo('admin')}
+                className={`relative flex h-12 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap border-0 bg-transparent px-3 text-[14px] transition ${
+                  page === 'admin'
+                    ? 'font-bold text-[#075eb0]'
+                    : 'font-semibold text-[#314c66] hover:text-[#075eb0]'
+                }`}
+              >
+                <Shield
+                  className={`h-[15px] w-[15px] shrink-0 ${
+                    page === 'admin' ? 'text-[#0877d9]' : 'text-[#6c8299]'
+                  }`}
+                />
+                <span>Quản trị</span>
+                {urgentPendingCount > 0 && (
+                  <span className="rounded-full bg-[#dc2626] px-1.5 py-0.5 text-[11px] font-bold leading-none text-white tabular-nums">
+                    {urgentPendingCount}
+                  </span>
+                )}
+                {page === 'admin' && (
+                  <span className="absolute right-2.5 bottom-0 left-2.5 h-[2.5px] rounded-full bg-[#0877d9]" />
+                )}
+              </button>
+            )}
+          </nav>
+
+          {/* Subtle fade hinting horizontal scroll without crowding an extra button */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 right-0 bottom-0 w-8 bg-gradient-to-l from-white to-transparent"
+          />
+        </div>
+
+        {/* Slide-down full category drawer on mobile */}
+        {mobileMenuOpen && (
+          <div className="max-h-[75vh] overflow-y-auto border-t border-[#e4edf6] bg-[#f8fbff] px-4 py-4 shadow-lg">
+            <div className="space-y-4">
+              <div>
+                <div className="mb-2 px-1 text-[12.5px] font-semibold text-[#5f7489]">
+                  Chuyên mục chính
+                </div>
+                <div className="grid grid-cols-1 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => navigateTo('home')}
+                    className={`flex min-h-[48px] w-full cursor-pointer items-center rounded-xl px-4 py-2.5 text-left text-[15.5px] font-semibold transition ${
+                      page === 'home'
+                        ? 'bg-[#e6f3ff] text-[#075eb0]'
+                        : 'bg-white text-[#23415c] hover:bg-[#eef7ff]'
+                    }`}
+                  >
+                    🏠 Trang chủ
+                  </button>
+                  {mobilePrimaryItems.map((item) => (
+                    <button
+                      key={`drawer-${item.id}`}
+                      type="button"
+                      onClick={() => navigateTo(item.id)}
+                      className={`flex min-h-[48px] w-full cursor-pointer items-center rounded-xl px-4 py-2.5 text-left text-[15.5px] font-semibold transition ${
+                        page === item.id
+                          ? 'bg-[#e6f3ff] text-[#075eb0]'
+                          : 'bg-white text-[#23415c] hover:bg-[#eef7ff]'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="mb-2 px-1 text-[12.5px] font-semibold text-[#5f7489]">
+                  Kỹ năng &amp; Tài liệu
+                </div>
+                <div className="grid grid-cols-1 gap-1.5">
+                  {mobileMoreItems.map((item) => (
+                    <button
+                      key={`drawer-${item.id}`}
+                      type="button"
+                      onClick={() => navigateTo(item.id)}
+                      className={`flex min-h-[48px] w-full cursor-pointer items-center rounded-xl px-4 py-2.5 text-left text-[15.5px] font-semibold transition ${
+                        page === item.id
+                          ? 'bg-[#e6f3ff] text-[#075eb0]'
+                          : 'bg-white text-[#23415c] hover:bg-[#eef7ff]'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {session?.role === 'admin' && (
+                <div className="border-t border-[#e4edf6] pt-3">
+                  <button
+                    type="button"
+                    onClick={() => navigateTo('admin')}
+                    className={`flex min-h-[48px] w-full cursor-pointer items-center justify-between rounded-xl px-4 py-2.5 text-left text-[15.5px] font-semibold transition ${
+                      page === 'admin'
+                        ? 'bg-[#e6f3ff] text-[#075eb0]'
+                        : 'bg-white text-[#23415c] hover:bg-[#eef7ff]'
+                    }`}
+                  >
+                    <span>⚙️ Trang quản trị</span>
+                    {urgentPendingCount > 0 && (
+                      <span className="rounded-lg bg-[#dc2626] px-2 py-0.5 text-[12px] font-bold text-white tabular-nums">
+                        🚨 {urgentPendingCount}
+                      </span>
+                    )}
+                  </button>
+                </div>
+              )}
             </div>
-            <nav className="flex gap-1.5 overflow-x-auto lg:flex-col">
+          </div>
+        )}
+      </div>
+
+      {/* Main Wrapper */}
+      <div className="mx-auto my-5 max-w-[1360px] px-3.5 sm:px-5 lg:my-7">
+        {/* Layout: Desktop Sidebar + Main Content */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[268px_1fr]">
+          <aside className="hidden h-max rounded-2xl border border-[#e4edf6] bg-white p-4 shadow-[0_2px_12px_rgba(7,59,120,0.04)] lg:block">
+            <div className="px-3 pb-2.5 pt-1 text-[13.5px] font-semibold text-[#5f7489]">
+              Danh mục
+            </div>
+            <nav className="flex flex-col gap-1">
               {NAV_ITEMS.map((item) => (
                 <button
                   key={item.id}
                   type="button"
                   aria-current={page === item.id ? 'page' : undefined}
-                  onClick={() => setPage(item.id)}
-                  className={`min-h-[46px] shrink-0 cursor-pointer whitespace-nowrap rounded-xl px-4 py-2.5 text-left text-[16px] font-semibold transition ${
+                  onClick={() => navigateTo(item.id)}
+                  className={`min-h-[44px] shrink-0 cursor-pointer whitespace-nowrap rounded-xl px-3.5 py-2 text-left text-[15.5px] font-semibold transition ${
                     page === item.id
-                      ? 'bg-[#e7f4ff] text-[#075eb0]'
-                      : 'bg-white text-[#35536d] hover:bg-[#e7f4ff] hover:text-[#075eb0]'
+                      ? 'bg-[#e9f4ff] text-[#075eb0]'
+                      : 'bg-white text-[#35536d] hover:bg-[#f3f8ff] hover:text-[#075eb0]'
                   }`}
                 >
                   {item.label}
@@ -950,7 +1225,7 @@ function AppContent() {
                 <button
                   type="button"
                   aria-current={page === 'admin' ? 'page' : undefined}
-                  onClick={() => setPage('admin')}
+                  onClick={() => navigateTo('admin')}
                   className={`flex min-h-[46px] shrink-0 cursor-pointer items-center justify-between gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-left text-[16px] font-semibold transition ${
                     page === 'admin'
                       ? 'bg-[#e7f4ff] text-[#075eb0]'
@@ -1096,8 +1371,85 @@ function AppContent() {
         </div>
       </div>
 
-      <footer className="px-5 py-6 text-center text-[15px] text-[#5c7287]">
-        Góc đồng hành lớp 6A4 · Trường THCS Nậm Tăm
+      <footer className="mt-8 border-t border-[#e4edf6] bg-white">
+        <div className="mx-auto max-w-[1360px] space-y-5 px-4 py-6 sm:px-6">
+          {/* Calm compact safety support reminder */}
+          <div className="rounded-xl bg-[#fffaf0] px-4 py-3 text-[13.5px] leading-relaxed text-[#4f411d] sm:text-[14px]">
+            <b className="font-semibold text-[#6e4c07]">Cần hỗ trợ ngay?</b> Nếu
+            em bị đe dọa, bị đánh hoặc thấy không an toàn, hãy tìm gặp giáo
+            viên, cha mẹ hoặc người lớn đáng tin cậy — đừng chỉ chờ AI trả lời.
+          </div>
+
+          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <div className="text-[14.5px] font-bold text-[#073b78]">
+                Góc đồng hành lớp 6A4
+              </div>
+              <div className="mt-0.5 text-[13px] text-[#5f7489]">
+                Trường THCS Nậm Tăm
+              </div>
+            </div>
+
+            <nav
+              aria-label="Liên kết phụ"
+              className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13.5px] font-medium text-[#4f657a]"
+            >
+              <button
+                type="button"
+                onClick={() => navigateTo('activities')}
+                className="cursor-pointer border-0 bg-transparent p-0 text-inherit transition hover:text-[#075eb0]"
+              >
+                Hoạt động 6A4
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateTo('situations')}
+                className="cursor-pointer border-0 bg-transparent p-0 text-inherit transition hover:text-[#075eb0]"
+              >
+                Tình huống
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateTo('conflict')}
+                className="cursor-pointer border-0 bg-transparent p-0 text-inherit transition hover:text-[#075eb0]"
+              >
+                Mâu thuẫn
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateTo('library')}
+                className="cursor-pointer border-0 bg-transparent p-0 text-inherit transition hover:text-[#075eb0]"
+              >
+                Thư viện
+              </button>
+            </nav>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <span
+                className="flex items-center gap-1.5 text-[13px] font-medium text-[#5f7489] tabular-nums"
+                title="Tổng lượt truy cập website"
+              >
+                <Users
+                  className="h-3.5 w-3.5 shrink-0 text-[#0877d9]"
+                  aria-hidden="true"
+                />
+                <span>Lượt truy cập:</span>
+                <b className="font-semibold text-[#073b78]">
+                  {visitCount.toLocaleString('vi-VN')}
+                </b>
+              </span>
+              <span className="h-3.5 w-px bg-[#dce8f5]" aria-hidden="true" />
+              <button
+                type="button"
+                onClick={() => setQrModalOpen(true)}
+                className="flex min-h-[36px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#e4edf6] bg-[#f4f8fc] px-3 py-1.5 text-[13px] font-semibold text-[#073b78] transition hover:bg-[#e8f2fc]"
+              >
+                <QrCode className="h-3.5 w-3.5 shrink-0" />
+                <span>Mã QR chia sẻ</span>
+              </button>
+            </div>
+          </div>
+        </div>
       </footer>
 
       <AuthModal
@@ -1105,6 +1457,11 @@ function AppContent() {
         onClose={() => setAuthModalOpen(false)}
         onLoginSuccess={handleLoginSuccess}
         onNotify={notify}
+      />
+
+      <ShareQrModal
+        open={qrModalOpen}
+        onClose={() => setQrModalOpen(false)}
       />
 
       <ConfirmModal
