@@ -1032,6 +1032,7 @@ function AppContent() {
             )}
             {page === 'situations' && (
               <SituationsPage
+                session={session}
                 situationStats={situationStats}
                 onRecordSituationAttempt={handleRecordSituationAttempt}
                 onCompleteSkill={handleCompleteSkill}

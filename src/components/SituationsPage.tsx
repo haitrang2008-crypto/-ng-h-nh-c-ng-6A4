@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import situation1Comic from '../assets/images/situation_1_comic_1797433962210.jpg';
 import situation2Comic from '../assets/images/situation_2_comic_1797844040482.jpg';
 import situation3Comic from '../assets/images/situation_3_comic_1797844039312.jpg';
@@ -20,7 +20,11 @@ import situation18Comic from '../assets/images/situation_18_comic_1797844347847.
 import situation19Comic from '../assets/images/situation_19_comic_1797844348595.jpg';
 import situation20Comic from '../assets/images/situation_20_comic_6a4_1797844474957.jpg';
 import { situationData } from '../data/content';
-import { SituationStat } from '../types';
+import {
+  getSituationImageCloud,
+  saveSituationImageCloud,
+} from '../services/firestoreDb';
+import { Session, SituationStat } from '../types';
 import { SituationStatsChart } from './SituationStatsChart';
 
 const SITUATION_IMAGES: Record<number, string> = {
@@ -47,6 +51,7 @@ const SITUATION_IMAGES: Record<number, string> = {
 };
 
 interface SituationsPageProps {
+  session?: Session | null;
   situationStats: Record<number, SituationStat>;
   onRecordSituationAttempt?: (
     index: number,
@@ -56,7 +61,17 @@ interface SituationsPageProps {
   onNotify: (type: 'success' | 'error' | 'info', message: string) => void;
 }
 
+function readFileAsDataURL(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
 export const SituationsPage: React.FC<SituationsPageProps> = ({
+  session,
   situationStats,
   onRecordSituationAttempt,
   onCompleteSkill,
@@ -66,9 +81,111 @@ export const SituationsPage: React.FC<SituationsPageProps> = ({
   const [chosenOption, setChosenOption] = useState<number | null>(null);
   const [showFeedback, setShowFeedback] = useState(false);
   const [rewardedIndexes, setRewardedIndexes] = useState<Record<number, boolean>>({});
+  const [cloudImages, setCloudImages] = useState<Record<number, string>>({});
+  const [loadingImage, setLoadingImage] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [localErrorMap, setLocalErrorMap] = useState<Record<number, boolean>>({});
 
   const detailRef = useRef<HTMLDivElement>(null);
   const feedbackRef = useRef<HTMLDivElement>(null);
+  const uploadInputRef = useRef<HTMLInputElement>(null);
+
+  const isAdmin = session?.role === 'admin';
+
+  // Fetch the cloud comic illustration on demand (works even on GitHub Pages if static assets are missing)
+  useEffect(() => {
+    if (selectedIndex === null) return;
+    if (cloudImages[selectedIndex]) return;
+    let active = true;
+    setLoadingImage(true);
+    getSituationImageCloud(selectedIndex)
+      .then((data) => {
+        if (active && data) {
+          setCloudImages((prev) => ({ ...prev, [selectedIndex]: data }));
+        }
+      })
+      .finally(() => {
+        if (active) setLoadingImage(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedIndex, cloudImages]);
+
+  const handleUploadImageFile = async (file: File, targetIndex: number) => {
+    if (!isAdmin) return;
+    if (!/^image\/(jpeg|jpg|png|webp)$/i.test(file.type)) {
+      onNotify('error', 'Chỉ hỗ trợ ảnh JPG, PNG hoặc WEBP.');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      onNotify('error', 'Ảnh vượt quá 10 MB.');
+      return;
+    }
+    setUploadingImage(true);
+    try {
+      const raw = await readFileAsDataURL(file);
+      const saved = await saveSituationImageCloud(
+        targetIndex,
+        raw,
+        session?.user || 'admin'
+      );
+      setCloudImages((prev) => ({ ...prev, [targetIndex]: saved }));
+      setLocalErrorMap((prev) => ({ ...prev, [targetIndex]: false }));
+      onNotify(
+        'success',
+        `Đã lưu tranh minh họa Tình huống ${targetIndex + 1} lên đám mây!`
+      );
+    } catch {
+      onNotify('error', 'Không lưu được tranh minh họa lên đám mây. Vui lòng thử lại.');
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  const handlePasteSituationImage = async (
+    e: React.ClipboardEvent<HTMLElement>
+  ) => {
+    if (!isAdmin || selectedIndex === null) return;
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].kind === 'file' && items[i].type.startsWith('image/')) {
+        const file = items[i].getAsFile();
+        if (file) {
+          e.preventDefault();
+          await handleUploadImageFile(file, selectedIndex);
+          return;
+        }
+      }
+    }
+  };
+
+  const handleClipboardImageButton = async () => {
+    if (!isAdmin || selectedIndex === null) return;
+    try {
+      if (navigator.clipboard?.read) {
+        const items = await navigator.clipboard.read();
+        for (const item of items) {
+          const imgType = item.types.find((t) => t.startsWith('image/'));
+          if (imgType) {
+            const blob = await item.getType(imgType);
+            const file = new File([blob], `situation-${selectedIndex + 1}.png`, {
+              type: imgType,
+            });
+            await handleUploadImageFile(file, selectedIndex);
+            return;
+          }
+        }
+      }
+    } catch {
+      // Browser denied clipboard read permission
+    }
+    onNotify(
+      'info',
+      'Hãy sao chép ảnh trước rồi nhấn Ctrl+V vào khung tình huống, hoặc bấm "🖼️ Thay ảnh minh họa".'
+    );
+  };
 
   const selectSituation = (idx: number) => {
     setSelectedIndex(idx);
@@ -167,8 +284,19 @@ export const SituationsPage: React.FC<SituationsPageProps> = ({
         onSelectSituation={selectSituation}
       />
 
-      {currentSituation && selectedIndex !== null && (
-        <div ref={detailRef} className="mt-5">
+      {currentSituation && selectedIndex !== null && (() => {
+        const cloudSrc = cloudImages[selectedIndex] || '';
+        const localSrc = localErrorMap[selectedIndex]
+          ? ''
+          : SITUATION_IMAGES[selectedIndex] || '';
+        const activeImageSrc = cloudSrc || localSrc;
+
+        return (
+        <div
+          ref={detailRef}
+          onPaste={handlePasteSituationImage}
+          className="mt-5"
+        >
           <article className="rounded-2xl border border-[#d7e7f5] bg-white p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <h4 className="m-0 text-xl font-bold text-[#073b78]">
@@ -187,18 +315,65 @@ export const SituationsPage: React.FC<SituationsPageProps> = ({
               </button>
             </div>
 
-            {SITUATION_IMAGES[selectedIndex] && (
+            {activeImageSrc ? (
               <figure className="mx-auto mt-1 mb-4 max-w-[600px] overflow-hidden rounded-2xl border-2 border-[#d7e7f5] bg-[#f8fcff] p-2 shadow-sm">
                 <img
-                  src={SITUATION_IMAGES[selectedIndex]}
+                  src={activeImageSrc}
                   alt={`Tranh minh họa Tình huống ${selectedIndex + 1}: ${currentSituation.title}`}
                   referrerPolicy="no-referrer"
+                  onError={() => {
+                    if (!cloudSrc && localSrc) {
+                      setLocalErrorMap((prev) => ({
+                        ...prev,
+                        [selectedIndex]: true,
+                      }));
+                    }
+                  }}
                   className="block h-auto w-full rounded-xl object-cover"
                 />
                 <figcaption className="pt-2 pb-1 text-center text-[14px] font-medium text-[#4f657a]">
                   Tranh minh họa Tình huống {selectedIndex + 1}: {currentSituation.title}
                 </figcaption>
               </figure>
+            ) : loadingImage ? (
+              <div className="mx-auto mt-1 mb-4 max-w-[600px] rounded-2xl border-2 border-[#d7e7f5] bg-[#f8fcff] p-6 text-center text-[15px] text-[#4f657a]">
+                Đang tải tranh minh họa...
+              </div>
+            ) : null}
+
+            {isAdmin && (
+              <div className="mx-auto mb-4 flex max-w-[600px] flex-wrap items-center justify-center gap-2 rounded-xl border border-[#d7e7f5] bg-[#f4faff] px-3 py-2.5">
+                <input
+                  ref={uploadInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = '';
+                    if (file) await handleUploadImageFile(file, selectedIndex);
+                  }}
+                />
+                <button
+                  type="button"
+                  disabled={uploadingImage}
+                  onClick={() => uploadInputRef.current?.click()}
+                  className="min-h-[38px] cursor-pointer rounded-lg border border-[#b9d9f3] bg-white px-3 py-1.5 text-[14px] font-semibold text-[#073b78] hover:bg-[#e8f3fc] disabled:opacity-60"
+                >
+                  {uploadingImage ? 'Đang tải...' : '🖼️ Thay ảnh minh họa'}
+                </button>
+                <button
+                  type="button"
+                  disabled={uploadingImage}
+                  onClick={handleClipboardImageButton}
+                  className="min-h-[38px] cursor-pointer rounded-lg bg-[#0877d9] px-3 py-1.5 text-[14px] font-semibold text-white hover:bg-[#0663b8] disabled:opacity-60"
+                >
+                  📋 Dán ảnh (Ctrl+V)
+                </button>
+                <span className="w-full text-center text-[12.5px] text-[#556b82]">
+                  Chỉ tài khoản GVCN thấy nút này · Ảnh lưu trực tiếp trên đám mây (hiển thị trên cả GitHub Pages).
+                </span>
+              </div>
             )}
 
             <p className="mb-4 text-[17px] leading-relaxed text-[#17324d]">
@@ -264,7 +439,8 @@ export const SituationsPage: React.FC<SituationsPageProps> = ({
             )}
           </article>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 };

@@ -1215,3 +1215,58 @@ export async function incrementSituationStatCloud(
     handleFirestoreError(error, OperationType.WRITE, path);
   }
 }
+
+// ---------- Situation Images ----------
+
+const situationImageCache = new Map<number, string>();
+
+export async function getSituationImageCloud(index: number): Promise<string> {
+  if (!Number.isInteger(index) || index < 0 || index > 19) return '';
+  if (situationImageCache.has(index)) {
+    return situationImageCache.get(index) || '';
+  }
+  const docId = `sit_${index}`;
+  const path = `situation_images/${docId}`;
+  try {
+    const snap = await getDoc(doc(db, 'situation_images', docId));
+    const data = snap.exists() ? String(snap.data().imageData || '') : '';
+    if (data) {
+      situationImageCache.set(index, data);
+    }
+    return data;
+  } catch (error) {
+    logSubscriptionError(error, OperationType.GET, path);
+    return '';
+  }
+}
+
+export async function saveSituationImageCloud(
+  index: number,
+  imageData: string,
+  updatedBy: string
+): Promise<string> {
+  if (!Number.isInteger(index) || index < 0 || index > 19) {
+    throw new Error('Chỉ số tình huống không hợp lệ.');
+  }
+  const docId = `sit_${index}`;
+  const path = `situation_images/${docId}`;
+  try {
+    const readyData = imageData
+      ? await compressImageDataUrl(imageData, 1050, 750000)
+      : '';
+    await setDoc(doc(db, 'situation_images', docId), {
+      index,
+      imageData: readyData,
+      updatedBy: updatedBy.slice(0, 120),
+      updatedAt: serverTimestamp(),
+    });
+    if (readyData) {
+      situationImageCache.set(index, readyData);
+    } else {
+      situationImageCache.delete(index);
+    }
+    return readyData;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}

@@ -189,6 +189,16 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
+    function isValidSituationImage(data) {
+      return data.keys().hasAll(['index', 'imageData', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['index', 'imageData', 'updatedBy', 'updatedAt'])
+        && data.index is int && data.index >= 0 && data.index <= 19
+        && data.imageData is string && data.imageData.size() <= 900000
+        && (data.imageData == '' || data.imageData.matches('^data:image/(jpeg|jpg|png|webp);base64,[a-zA-Z0-9+/=]+$'))
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 120
+        && data.updatedAt == request.time;
+    }
+
     match /test/connection {
       allow get: if true;
     }
@@ -323,6 +333,12 @@ service cloud.firestore {
         && incoming().count == existing().count + 1
         && incoming().bestCount >= existing().bestCount
         && incoming().bestCount <= existing().bestCount + 1;
+    }
+
+    match /situation_images/{sitId} {
+      allow get: if isValidSituationStatId(sitId);
+      allow list: if request.query.limit is int && request.query.limit > 0 && request.query.limit <= 30;
+      allow create, update: if isValidSituationStatId(sitId) && isValidSituationImage(incoming());
     }
   }
 }

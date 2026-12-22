@@ -247,6 +247,18 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["index", "count", "bestCount", "updatedAt"]
+    },
+    "SituationImage": {
+      "title": "SituationImage",
+      "description": "Cloud-stored comic illustration for each of the 20 situations (sit_0..sit_19).",
+      "type": "object",
+      "properties": {
+        "index": { "type": "integer" },
+        "imageData": { "type": "string", "maxLength": 900000 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["index", "imageData", "updatedBy", "updatedAt"]
     }
   },
   "firestore": {
@@ -305,6 +317,10 @@
     "/situation_stats/{sitId}": {
       "schema": { "$ref": "#/entities/SituationStat" },
       "description": "Stores shared attempt counts per situation (sit_0..sit_19) for the bar chart."
+    },
+    "/situation_images/{sitId}": {
+      "schema": { "$ref": "#/entities/SituationImage" },
+      "description": "Stores compressed comic illustrations per situation (sit_0..sit_19) in the cloud."
     }
   }
 }
