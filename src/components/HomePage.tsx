@@ -1,6 +1,7 @@
 import React from 'react';
 import { ClassTreeStats, PageId, PinnedAnnouncement } from '../types';
 import { ClassEmotionTree } from './ClassEmotionTree';
+import { ShareQrCard } from './ShareQrCard';
 
 interface HomePageProps {
   announcement: PinnedAnnouncement | null;
@@ -109,6 +110,8 @@ export const HomePage: React.FC<HomePageProps> = ({
         an toàn, hãy tìm gặp ngay giáo viên, cha mẹ hoặc người lớn đáng tin cậy.
         Đừng chỉ chờ AI trả lời.
       </div>
+
+      <ShareQrCard />
     </div>
   );
 };
