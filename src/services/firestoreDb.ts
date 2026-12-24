@@ -1270,3 +1270,52 @@ export async function saveSituationImageCloud(
     handleFirestoreError(error, OperationType.WRITE, path);
   }
 }
+
+// ---------- Post Cover Images (Admin Replaceable) ----------
+
+const SAFE_POST_KEY_RE = /^[a-zA-Z0-9_-]{1,120}$/;
+
+export async function loadAllPostImagesCloud(): Promise<Record<string, string>> {
+  const path = 'post_images';
+  try {
+    const q = query(collection(db, 'post_images'), limit(100));
+    const snap = await getDocs(q);
+    const map: Record<string, string> = {};
+    snap.forEach((d) => {
+      const data = String(d.data().imageData || '');
+      if (data) {
+        map[d.id] = data;
+      }
+    });
+    return map;
+  } catch (error) {
+    logSubscriptionError(error, OperationType.LIST, path);
+    return {};
+  }
+}
+
+export async function savePostImageCloud(
+  postKey: string,
+  imageData: string,
+  updatedBy: string
+): Promise<string> {
+  if (!SAFE_POST_KEY_RE.test(postKey)) {
+    throw new Error('Mã bài viết không hợp lệ.');
+  }
+  const path = `post_images/${postKey}`;
+  try {
+    const readyData = imageData
+      ? await compressImageDataUrl(imageData, 960, 240000)
+      : '';
+    await setDoc(doc(db, 'post_images', postKey), {
+      postKey,
+      imageData: readyData,
+      updatedBy: (updatedBy || 'GVCN 6A4').slice(0, 120),
+      updatedAt: serverTimestamp(),
+    });
+    return readyData;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+

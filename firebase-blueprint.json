@@ -259,6 +259,18 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["index", "imageData", "updatedBy", "updatedAt"]
+    },
+    "PostImage": {
+      "title": "PostImage",
+      "description": "Admin-replaced cover image for any homepage article, featured class activity, or approved live activity post.",
+      "type": "object",
+      "properties": {
+        "postKey": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "imageData": { "type": "string", "maxLength": 900000 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postKey", "imageData", "updatedBy", "updatedAt"]
     }
   },
   "firestore": {
@@ -321,6 +333,10 @@
     "/situation_images/{sitId}": {
       "schema": { "$ref": "#/entities/SituationImage" },
       "description": "Stores compressed comic illustrations per situation (sit_0..sit_19) in the cloud."
+    },
+    "/post_images/{postKey}": {
+      "schema": { "$ref": "#/entities/PostImage" },
+      "description": "Stores admin-replaced compressed cover images for class activity posts and reading corner articles."
     }
   }
 }

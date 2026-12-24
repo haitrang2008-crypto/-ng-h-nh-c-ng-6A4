@@ -41,11 +41,13 @@ import {
   incrementGlobalVisitCount,
   incrementSituationStatCloud,
   incrementTreeCounterCloud,
+  loadAllPostImagesCloud,
   moderateActivityPostCloud,
   moderateKudosCloud,
   moderateLibraryResourceCloud,
   saveAnnouncementCloud,
   saveBannerCloud,
+  savePostImageCloud,
   subscribeActivityPosts,
   subscribeAnnouncement,
   subscribeBanner,
@@ -168,6 +170,7 @@ function AppContent() {
   });
   const [records, setRecords] = useState<RecordItem[]>([]);
   const [posts, setPosts] = useState<ActivityPost[]>([]);
+  const [postImages, setPostImages] = useState<Record<string, string>>({});
   const [resources, setResources] = useState<LibraryResource[]>([]);
   const [surveys, setSurveys] = useState<SurveyResponse[]>([]);
   const [emotionCheckins, setEmotionCheckins] = useState<EmotionCheckin[]>([]);
@@ -225,6 +228,14 @@ function AppContent() {
       })
       .catch(() => {
         if (active) setVisitCount(1200);
+      });
+
+    loadAllPostImagesCloud()
+      .then((map) => {
+        if (active) setPostImages(map);
+      })
+      .catch(() => {
+        // Silently fall back to default illustrations
       });
 
     const unsubVisits = subscribeVisits((count) => {
@@ -805,6 +816,43 @@ function AppContent() {
     await createActivityPostCloud(post);
   };
 
+  const handleReplacePostImage = async (postKey: string, dataUrl: string) => {
+    if (!session || session.role !== 'admin') {
+      notify('error', 'Chỉ giáo viên chủ nhiệm (Admin) mới có thể thay ảnh bài đăng.');
+      return;
+    }
+    try {
+      const saved = await savePostImageCloud(
+        postKey,
+        dataUrl,
+        session.user || 'GVCN 6A4'
+      );
+      setPostImages((prev) => ({ ...prev, [postKey]: saved }));
+      notify('success', 'Đã thay ảnh bài viết thành công và đồng bộ lên hệ thống.');
+    } catch {
+      notify('error', 'Không thể lưu ảnh mới lên hệ thống. Vui lòng thử lại.');
+    }
+  };
+
+  const handleResetPostImage = async (postKey: string) => {
+    if (!session || session.role !== 'admin') return;
+    try {
+      await savePostImageCloud(
+        postKey,
+        '',
+        session.user || 'GVCN 6A4'
+      );
+      setPostImages((prev) => {
+        const next = { ...prev };
+        delete next[postKey];
+        return next;
+      });
+      notify('info', 'Đã khôi phục ảnh gốc của bài viết.');
+    } catch {
+      notify('error', 'Không thể khôi phục ảnh gốc lúc này.');
+    }
+  };
+
   const handleApprovePost = async (id: string) => {
     if (!session || session.role !== 'admin') return;
     try {
@@ -1249,6 +1297,12 @@ function AppContent() {
                 announcement={announcement}
                 treeStats={treeStats}
                 approvedKudosCount={approvedKudosCount}
+                posts={posts}
+                isAdmin={session?.role === 'admin'}
+                postImages={postImages}
+                onReplacePostImage={handleReplacePostImage}
+                onResetPostImage={handleResetPostImage}
+                onNotify={notify}
                 onNavigate={setPage}
               />
             )}
@@ -1256,6 +1310,9 @@ function AppContent() {
               <ActivitiesPage
                 session={session}
                 posts={posts}
+                postImages={postImages}
+                onReplacePostImage={handleReplacePostImage}
+                onResetPostImage={handleResetPostImage}
                 onAddPost={handleAddPost}
                 onRequireLogin={() => setAuthModalOpen(true)}
                 onNotify={notify}

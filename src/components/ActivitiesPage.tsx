@@ -1,4 +1,8 @@
 import React, { useRef, useState } from 'react';
+import {
+  FEATURED_CLASS_ACTIVITIES,
+  isRemovedActivityPost,
+} from '../data/classActivities';
 import { ActivityPost, RichPostBlock, Session } from '../types';
 import {
   blocksHaveContent,
@@ -9,12 +13,16 @@ import {
 } from '../utils/richPost';
 import { normalizeExternalVideoUrl } from '../utils/videoLink';
 import { MediaVideo } from './MediaVideo';
+import { PostImageReplaceControls } from './PostImageReplaceControls';
 import { RichPostContent } from './RichPostContent';
 import { RichPostEditor } from './RichPostEditor';
 
 interface ActivitiesPageProps {
   session: Session | null;
   posts: ActivityPost[];
+  postImages: Record<string, string>;
+  onReplacePostImage: (postKey: string, dataUrl: string) => Promise<void>;
+  onResetPostImage: (postKey: string) => Promise<void>;
   onAddPost: (post: Omit<ActivityPost, 'id'>) => Promise<void>;
   onRequireLogin: () => void;
   onNotify: (type: 'success' | 'error' | 'info', message: string) => void;
@@ -32,10 +40,14 @@ function readFileAsDataURL(file: File): Promise<string> {
 export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
   session,
   posts,
+  postImages,
+  onReplacePostImage,
+  onResetPostImage,
   onAddPost,
   onRequireLogin,
   onNotify,
 }) => {
+  const isAdmin = session?.role === 'admin';
   const [formOpen, setFormOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [richBlocks, setRichBlocks] = useState<RichPostBlock[]>([]);
@@ -47,7 +59,9 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
   const [fileInputKey, setFileInputKey] = useState(0);
   const videoLinkRef = useRef<HTMLInputElement>(null);
 
-  const approvedPosts = posts.filter((p) => p.status === 'Đã duyệt');
+  const approvedPosts = posts.filter(
+    (p) => p.status === 'Đã duyệt' && !isRemovedActivityPost(p)
+  );
   const myPosts =
     session?.role === 'student'
       ? posts.filter((p) => p.owner === session.user)
@@ -392,21 +406,44 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
         <h3 className="m-0 mb-4 text-2xl font-bold text-[#073b78]">
           📢 Bài đăng hoạt động lớp 6A4
         </h3>
-        {approvedPosts.length ? (
-          <div className="space-y-4">
-            {approvedPosts.map((post) => (
+        <div className="space-y-5">
+          {approvedPosts.map((post) => {
+            const customImg = postImages[post.id];
+            return (
               <article
                 key={post.id}
                 className="overflow-hidden rounded-xl border border-[#d7e7f5] bg-white p-5"
               >
-                <h4 className="m-0 mb-1.5 text-xl font-bold text-[#073b78]">
-                  {post.title}
-                </h4>
-                <div className="mb-3 flex flex-wrap items-center gap-2 text-[15px] text-[#556b82]">
-                  <span>{post.author}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{post.time}</span>
+                <div className="mb-1.5 flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <h4 className="m-0 mb-1 text-xl font-bold text-[#073b78]">
+                      {post.title}
+                    </h4>
+                    <div className="flex flex-wrap items-center gap-2 text-[15px] text-[#556b82]">
+                      <span>{post.author}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{post.time}</span>
+                    </div>
+                  </div>
+                  {isAdmin && (
+                    <PostImageReplaceControls
+                      postKey={post.id}
+                      hasCustomImage={Boolean(customImg)}
+                      onReplaceImage={onReplacePostImage}
+                      onResetImage={onResetPostImage}
+                      onNotify={onNotify}
+                      variant="inline"
+                    />
+                  )}
                 </div>
+                {customImg && (
+                  <img
+                    src={customImg}
+                    alt={post.title}
+                    referrerPolicy="no-referrer"
+                    className="mx-auto mt-3 mb-3 block max-h-[420px] max-w-full rounded-xl bg-[#eef4f8]"
+                  />
+                )}
                 {post.mediaKind === 'rich' && post.mediaData ? (
                   <RichPostContent
                     data={post.mediaData}
@@ -415,10 +452,10 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
                   />
                 ) : (
                   <>
-                    <p className="m-0 whitespace-pre-wrap text-[17px] leading-relaxed text-[#17324d]">
+                    <p className="m-0 mt-2 whitespace-pre-wrap text-[17px] leading-relaxed text-[#17324d]">
                       {post.body}
                     </p>
-                    {post.mediaData && post.mediaKind === 'image' && (
+                    {!customImg && post.mediaData && post.mediaKind === 'image' && (
                       <img
                         src={post.mediaData}
                         alt={post.title}
@@ -435,13 +472,69 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
                   </>
                 )}
               </article>
-            ))}
-          </div>
-        ) : (
-          <p className="m-0 text-[17px] text-[#4f657a]">
-            Chưa có bài đăng được giáo viên duyệt.
-          </p>
-        )}
+            );
+          })}
+
+          {FEATURED_CLASS_ACTIVITIES.map((article) => {
+            const customImg = postImages[article.id];
+            const displayImg = customImg || article.image;
+            return (
+              <article
+                key={article.id}
+                className="overflow-hidden rounded-xl border border-[#e4edf6] bg-[#f8fbff]"
+              >
+                <div className="grid grid-cols-1 md:grid-cols-[minmax(260px,360px)_1fr]">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#eaf3fb] md:h-full">
+                    <img
+                      src={displayImg}
+                      alt={article.imageAlt}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      className="block h-full w-full object-cover"
+                    />
+                    {isAdmin && (
+                      <PostImageReplaceControls
+                        postKey={article.id}
+                        hasCustomImage={Boolean(customImg)}
+                        onReplaceImage={onReplacePostImage}
+                        onResetImage={onResetPostImage}
+                        onNotify={onNotify}
+                        variant="overlay-top-right"
+                      />
+                    )}
+                  </div>
+                  <div className="flex flex-col justify-center p-5 sm:p-6">
+                    <div className="mb-1.5 flex flex-wrap items-center gap-2 text-[14px] font-medium text-[#556b82]">
+                      <span>{article.author}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{article.time}</span>
+                    </div>
+                    <h4 className="m-0 mb-2.5 text-xl font-bold leading-snug text-[#073b78]">
+                      {article.title}
+                    </h4>
+                    <div className="space-y-2.5 text-[16px] leading-relaxed text-[#23415c]">
+                      {article.paragraphs.map((p, idx) => (
+                        <p key={idx} className="m-0">
+                          {p}
+                        </p>
+                      ))}
+                    </div>
+                    <div className="mt-4 rounded-xl bg-white/85 p-3.5">
+                      <div className="mb-1 text-[14px] font-bold text-[#073b78]">
+                        Điểm nổi bật
+                      </div>
+                      <ul className="m-0 list-disc space-y-1 pl-5 text-[14.5px] leading-relaxed text-[#35536d]">
+                        {article.highlights.map((item, idx) => (
+                          <li key={idx}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </div>
 
       <div className="rounded-2xl border border-[#d7e7f5] bg-white p-6 shadow-sm">
